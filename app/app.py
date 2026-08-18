@@ -63,32 +63,49 @@ PERMISSION_NEW_ONLY: set[str] = set()
 PERMISSION_COMPAT: Dict[str, List[str]] = {}
 
 DEFAULT_PERSONAS = [
-    "DUClinician",
-    "DUReviewer",
-    "DUFinalReporter",
-    "DUReporter",
-    "DUSystemAdministrator",
-    "DUGuest",
-    "DUObserver",
-    "DUMedicalSecretary",
-    "DUNurse",
+    "DuDachClinician",
+    "DuDachReviewer",
+    "DuDachFinalReporter",
+    "DuDachReporter",
+    "DuDachSystemAdministrator",
+    "DuDachGuest",
+    "DuDachObserver",
+    "DuDachMedicalSecretary",
+    "DuDachNurse",
     "DuDachClinicalDataAdministrator",
-    "DURadiologist",
-    "DUPathologist",
-    "DUSpecializedClinician",
-    "DUClinicalWorkflowManager",
-    "DUScheduler",
-    "DUTemplateDesigner",
+    "DuDachRadiologist",
+    "DuDachPathologist",
+    "DuDachSpecializedClinician",
+    "DuDachClinicalWorkflowManager",
+    "DuDachScheduler",
+    "DuDachTemplateDesigner",
+    "DuDachVendorAdmin",
 ]
 
 # Persona rename aliases keep old mappings readable while emitting current names.
 PERSONA_RENAMES: Dict[str, str] = {
     "DUClinicalDataAdministrator": "DuDachClinicalDataAdministrator",
+    "DUClinicalWorkflowManager": "DuDachClinicalWorkflowManager",
+    "DUClinician": "DuDachClinician",
+    "DUFinalReporter": "DuDachFinalReporter",
+    "DUGuest": "DuDachGuest",
+    "DUMedicalSecretary": "DuDachMedicalSecretary",
+    "DUNurse": "DuDachNurse",
+    "DUObserver": "DuDachObserver",
+    "DUPathologist": "DuDachPathologist",
+    "DURadiologist": "DuDachRadiologist",
+    "DUReporter": "DuDachReporter",
+    "DUReviewer": "DuDachReviewer",
+    "DUScheduler": "DuDachScheduler",
+    "DUSpecializedClinician": "DuDachSpecializedClinician",
+    "DUSystemAdministrator": "DuDachSystemAdministrator",
+    "DUTemplateDesigner": "DuDachTemplateDesigner",
+    "DUVendorAdmin": "DuDachVendorAdmin",
 }
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.30"
+APP_VERSION = "1.0.31"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 

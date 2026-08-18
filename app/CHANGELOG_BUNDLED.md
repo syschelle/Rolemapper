@@ -67,7 +67,18 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.30 (current)
+## v1.0.31 (current)
+- Anfrage: Beim Umschreiben wurden nicht alle DuDach-Personas gefunden; die komplette DuDach-Persona-Liste wurde geliefert.
+- Antwort: Korrigiert. Alle gelieferten `DU...`-Personas werden jetzt als alte Schreibweise auf `DuDach...` normalisiert.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.31` erhöht.
+    - Persona-Rename-Aliase für alle gelieferten DuDach-Personas ergänzt.
+    - Defaults um `DuDachVendorAdmin` ergänzt.
+  - `config/persona_names.json`, `config/personas.json`, `config/persona_descriptions.json`, `config/roles_column_a.json`:
+    - Sichtbare Persona-/Rollen-Schreibweisen vollständig auf `DuDach...` aktualisiert.
+
+## v1.0.30
 - Anfrage: Die Spalte soll `DuDachPersonas` heißen und der Button `umschreiben`.
 - Antwort: Beschriftungen in `Server-Mappings` angepasst.
 - Änderungen:
