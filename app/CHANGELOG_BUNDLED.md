@@ -67,7 +67,17 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.28 (current)
+## v1.0.29 (current)
+- Anfrage: Der Umschreiben-Button ist nicht sichtbar.
+- Antwort: Korrigiert. Die Aktion „Umschreiben“ ist jetzt in `Server-Mappings` für normale Benutzer sichtbar und nutzbar.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.29` erhöht.
+    - `POST /mapping-plus-rewrite-personas` aus dem Admin-Guard genommen.
+  - `admin_mappings.html`:
+    - Spalte und Button „Umschreiben“ immer anzeigen.
+
+## v1.0.28
 - Anfrage: Normalisierung ist noch nicht sichtbar genug; es soll dafür einen Button in der Oberfläche geben.
 - Antwort: Nachgezogen. In `Server-Mappings` gibt es jetzt pro Mapping eine sichtbare Admin-Aktion „Umschreiben“, und die alte Persona-Schreibweise wurde auch aus der DU-Rollenliste entfernt.
 - Änderungen:

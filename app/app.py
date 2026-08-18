@@ -88,7 +88,7 @@ PERSONA_RENAMES: Dict[str, str] = {
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.28"
+APP_VERSION = "1.0.29"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -1640,7 +1640,7 @@ def enforce_auth_guards():
         return None
 
     auth = load_auth_settings()
-    admin_required = {"config_auth", "config_persona_names", "download_config_backup", "mapping_plus_rewrite_personas"}
+    admin_required = {"config_auth", "config_persona_names", "download_config_backup"}
     i18n_or_admin_required = {"config_roles", "config_i18n"}
 
     if endpoint in admin_required:
@@ -3460,9 +3460,6 @@ def mapping_plus_restore():
 
 @app.route("/mapping-plus-rewrite-personas", methods=["POST"])
 def mapping_plus_rewrite_personas():
-    if not _is_admin_authenticated():
-        return jsonify({"ok": False, "error": "forbidden"}), 403
-
     code = sanitize_plain_text(request.form.get("code", ""))
     safe_code = re.sub(r"[^A-Z0-9]", "", (code or "").upper())[:20]
     if not safe_code:
