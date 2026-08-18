@@ -67,7 +67,19 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.31 (current)
+## v1.0.32 (current)
+- Anfrage: In `Server-Mappings` soll geprüft werden, ob ein Mapping bereits umgeschrieben ist; dann soll der Button rot und nicht anwählbar sein.
+- Antwort: Umgesetzt. Pro Mapping wird geprüft, ob noch alte Persona-Zielnamen vorhanden sind.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.32` erhöht.
+    - Helper `mapping_needs_persona_rewrite(...)` ergänzt.
+    - `list_mapping_plus_entries()` liefert `persona_rewrite_needed`.
+  - `admin_mappings.html`:
+    - Button `umschreiben` ist nur aktiv, wenn alte Persona-Namen vorhanden sind.
+    - Bereits umgeschriebene Mappings zeigen den Button rot und deaktiviert.
+
+## v1.0.31
 - Anfrage: Beim Umschreiben wurden nicht alle DuDach-Personas gefunden; die komplette DuDach-Persona-Liste wurde geliefert.
 - Antwort: Korrigiert. Alle gelieferten `DU...`-Personas werden jetzt als alte Schreibweise auf `DuDach...` normalisiert.
 - Änderungen:

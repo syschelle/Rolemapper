@@ -105,7 +105,7 @@ PERSONA_RENAMES: Dict[str, str] = {
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.31"
+APP_VERSION = "1.0.32"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -561,6 +561,18 @@ def normalize_mapping_lines(lines: List[str]) -> List[str]:
             seen.add(normalized)
             out.append(normalized)
     return out
+
+def mapping_needs_persona_rewrite(lines_text: str) -> bool:
+    """Check whether stored mapping text still contains legacy persona targets."""
+    legacy_names = set(PERSONA_RENAMES.keys())
+    for raw in str(lines_text or "").splitlines():
+        line = str(raw or "").strip()
+        if not line or "=" not in line:
+            continue
+        _source, target = line.split("=", 1)
+        if sanitize_plain_text(target) in legacy_names:
+            return True
+    return False
 
 def load_mapping(mapping_file: Path) -> Dict[str, List[str]]:
     """Load mapping lines in format SOURCE=TARGET from txt file."""
@@ -3036,7 +3048,9 @@ def list_mapping_plus_entries() -> List[Dict[str, str]]:
     for row in rows:
         client_ts = sanitize_plain_text(row["updated_at_client"] or row["created_at_client"] or "")
         server_ts = sanitize_plain_text(row["updated_at"] or row["created_at"] or "")
-        has_txt = "1" if str(row["mapping_lines_text"] or "").strip() else "0"
+        lines_text = str(row["mapping_lines_text"] or "")
+        has_txt = "1" if lines_text.strip() else "0"
+        rewrite_needed = mapping_needs_persona_rewrite(lines_text)
         entries.append(
             {
                 "code": sanitize_plain_text(row["code"] or ""),
@@ -3050,6 +3064,7 @@ def list_mapping_plus_entries() -> List[Dict[str, str]]:
                 "server_ts": server_ts,
                 "line_count": str(row["line_count"] if row["line_count"] is not None else ""),
                 "has_txt": has_txt,
+                "persona_rewrite_needed": "1" if rewrite_needed else "0",
             }
         )
     entries.sort(key=lambda x: (x.get("client_ts") or x.get("server_ts") or ""), reverse=True)
