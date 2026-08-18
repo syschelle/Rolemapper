@@ -67,7 +67,19 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.32 (current)
+## v1.0.33 (current)
+- Anfrage: Wenn keine Personas im Servermapping gefunden werden, soll der Button grau und nicht ausführbar sein.
+- Antwort: Umgesetzt. Der Button unterscheidet jetzt drei Zustände.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.33` erhöht.
+    - Neuer Status `persona_rewrite_state`: `needed`, `done`, `none`.
+  - `admin_mappings.html`:
+    - `needed`: Button aktiv.
+    - `done`: Button rot und deaktiviert.
+    - `none`: Button grau und deaktiviert.
+
+## v1.0.32
 - Anfrage: In `Server-Mappings` soll geprüft werden, ob ein Mapping bereits umgeschrieben ist; dann soll der Button rot und nicht anwählbar sein.
 - Antwort: Umgesetzt. Pro Mapping wird geprüft, ob noch alte Persona-Zielnamen vorhanden sind.
 - Änderungen:

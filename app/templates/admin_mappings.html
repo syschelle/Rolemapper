@@ -30,6 +30,8 @@
     .btn-rewrite:hover{background:#dcfce7;color:#14532d;}
     .btn-rewrite-done{background:#fee2e2;border-color:#fca5a5;color:#991b1b;cursor:not-allowed;}
     .btn-rewrite-done:hover{background:#fee2e2;color:#991b1b;}
+    .btn-rewrite-none{background:#f3f4f6;border-color:#d1d5db;color:#6b7280;cursor:not-allowed;}
+    .btn-rewrite-none:hover{background:#f3f4f6;color:#6b7280;}
     .btn-danger{display:inline-block;padding:8px 10px;border:1px solid #f3c2c2;border-radius:8px;background:#fff5f5;color:#9b1c1c;cursor:pointer;text-decoration:none;}
     .btn-danger:hover{background:#ffe3e3;color:#7f1d1d;}
     .overlay{display:none}
@@ -103,8 +105,10 @@
               <td>
                 {% if e.persona_rewrite_needed == '1' %}
                 <button type="button" class="btn btn-rewrite rewrite-personas-row" data-code="{{ e.code }}" data-i18n="server.btnPersonaRewrite">umschreiben</button>
-                {% else %}
+                {% elif e.persona_rewrite_state == 'done' %}
                 <button type="button" class="btn btn-rewrite-done" data-i18n="server.btnPersonaRewrite" disabled>umschreiben</button>
+                {% else %}
+                <button type="button" class="btn btn-rewrite-none" data-i18n="server.btnPersonaRewrite" disabled>umschreiben</button>
                 {% endif %}
               </td>
               {% if auth_admin %}<td><button type="button" class="btn-danger delete-row" data-code="{{ e.code }}" data-i18n="persona_names.delete">Löschen</button></td>{% endif %}
