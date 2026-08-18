@@ -1,5 +1,5 @@
 {
-  "DUClinicalDataAdministrator": {
+  "DuDachClinicalDataAdministrator": {
     "en": "A clinical data administrator is allowed to perform correction and deletion workflows on clinical data such as orders, schedules, DICOM Studies, ... within the solution.",
     "de": "Ein Clinical Data Administrator darf Korrektur- und Lösch-Workflows auf klinischen Daten wie Aufträgen, Zeitplänen, DICOM-Studien usw. innerhalb der Lösung durchführen.",
     "it": "Un amministratore dei dati clinici può eseguire flussi di lavoro di correzione ed eliminazione su dati clinici come ordini, pianificazioni, studi DICOM, ecc. all'interno della soluzione.",

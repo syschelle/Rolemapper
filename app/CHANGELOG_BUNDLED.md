@@ -13,6 +13,7 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - Ausgabe als `mapping-YYYYMMDD-HHMMSS.txt`
 - Mapping-Logik:
   - Persona-Zuweisungen pro SOURCE
+  - Persona-Rename-Aliase normalisieren alte Schreibweisen auf aktuelle Persona-Namen
   - Direkte Rollen-Zuweisungen pro SOURCE (zusätzlicher Rollen-Pool auf Hauptseite)
   - Ausgabe enthält Persona-Linien plus Rollen-Linien (inkl. Kompatibilitäts-Expansion old/new)
   - Quellrollen ohne Zuordnung werden serverseitig mitgespeichert (`source_roles`), auch wenn noch keine Mapping-Zeilen existieren
@@ -66,7 +67,21 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.26 (current)
+## v1.0.27 (current)
+- Anfrage: Alte Mappings sollen bei Persona-Umbenennungen auf neue Schreibweisen gemerged und per Klick umgeschrieben werden können, z. B. `DUClinicalDataAdministrator` -> `DuDachClinicalDataAdministrator`.
+- Antwort: Umgesetzt. Alte Persona-Schreibweisen werden beim Import/Laden erkannt und auf die aktuelle Persona normalisiert; geladene Server-Mappings können über „Personas umschreiben“ direkt mit neuer Schreibweise zurückgespeichert werden.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.27` erhöht.
+    - Persona-Rename-Alias `DUClinicalDataAdministrator` -> `DuDachClinicalDataAdministrator` ergänzt.
+    - Mapping-Parser, TXT-Download und Server-Speicherung normalisieren Persona-Ziele zentral.
+    - Neuer Submit-Modus `rewrite_personas` für das Umschreiben geladener Server-Mappings.
+  - `index.html`:
+    - Button „Personas umschreiben“ bei geladenen Server-Mappings ergänzt.
+  - `config/persona_names.json`, `config/personas.json`, `config/persona_descriptions.json`:
+    - Persona auf `DuDachClinicalDataAdministrator` umbenannt.
+
+## v1.0.26
 - Anfrage: `reset-admin-password.sh` wirft unter Putty/`sh` den Fehler `set: Illegal option -o pipefail`.
 - Antwort: Behoben. Das Skript ist jetzt bewusst POSIX-`sh`-kompatibel und kann auch mit `sh reset-admin-password.sh` ausgeführt werden.
 - Änderungen:

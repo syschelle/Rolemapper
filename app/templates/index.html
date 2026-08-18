@@ -333,6 +333,7 @@
             <button type="submit" name="submit_mode" value="generate_txt" data-i18n="generateTxt">TXT erzeugen</button>
             {% if not mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="save_mapping" data-i18n="saveMapping">Mapping speichern</button>{% endif %}
             {% if mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="update_mapping" data-i18n="updateMapping">Mapping am Server aktualisieren</button>{% endif %}
+            {% if mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="rewrite_personas" data-i18n="rewritePersonas" style="background:#ecfdf5;border-color:#86efac;color:#166534;">Personas umschreiben</button>{% endif %}
           </div>
           <div class="muted" style="margin-top:6px;" data-i18n="updateHint">Hinweis: Bei "Mapping am Server aktualisieren" wird die bestehende Version ohne Änderungshistorie überschrieben.</div>
         </form>
@@ -562,6 +563,9 @@
       };
 
       const I18N_OVERRIDES = {{ i18n_overrides | tojson }};
+      Object.values(I18N).forEach((dict) => {
+        if (!dict.rewritePersonas) dict.rewritePersonas = 'Personas umschreiben';
+      });
       if (I18N_OVERRIDES && typeof I18N_OVERRIDES === 'object') {
         Object.entries(I18N_OVERRIDES).forEach(([lang, values]) => {
           if (!I18N[lang] || !values || typeof values !== 'object') return;
