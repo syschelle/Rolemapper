@@ -23,6 +23,12 @@
     button { background:#fff; color:#0d3b66; border:1px solid #d9e2ec; border-radius:8px; padding:10px 14px; cursor:pointer; }
     button:hover{background:#eef4ff;}
     button:disabled{opacity:.55;cursor:not-allowed;background:#f3f4f6;color:#94a3b8;border-color:#d1d5db;}
+    .btn-rewrite{background:#ecfdf5;border-color:#86efac;color:#166534;}
+    .btn-rewrite:hover{background:#dcfce7;color:#14532d;}
+    .btn-rewrite-done{background:#fee2e2;border-color:#fca5a5;color:#991b1b;cursor:not-allowed;opacity:1;}
+    .btn-rewrite-done:hover{background:#fee2e2;color:#991b1b;}
+    .btn-rewrite-none{background:#f3f4f6;border-color:#d1d5db;color:#6b7280;cursor:not-allowed;opacity:1;}
+    .btn-rewrite-none:hover{background:#f3f4f6;color:#6b7280;}
     .entry-locked-note{margin-top:8px;color:#9b1c1c;font-size:12px;}
     .bulk-assign-zone{margin:0 0 10px 0;padding:8px 10px;border:1px dashed #f59e0b;border-radius:8px;background:#fffbeb;color:#92400e;font-size:13px;}
     .persona-tooltip{position:fixed;z-index:2000;max-width:420px;padding:8px 10px;border-radius:8px;border:1px solid #cbd5e1;background:#0f172a;color:#e2e8f0;font-size:12px;line-height:1.35;box-shadow:0 6px 16px rgba(2,6,23,.35);pointer-events:none;display:none;white-space:normal;}
@@ -333,7 +339,9 @@
             <button type="submit" name="submit_mode" value="generate_txt" data-i18n="generateTxt">TXT erzeugen</button>
             {% if not mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="save_mapping" data-i18n="saveMapping">Mapping speichern</button>{% endif %}
             {% if mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="update_mapping" data-i18n="updateMapping">Mapping am Server aktualisieren</button>{% endif %}
-            {% if mapping_loaded_from_server %}<button type="submit" name="submit_mode" value="rewrite_personas" data-i18n="rewritePersonas" style="background:#ecfdf5;border-color:#86efac;color:#166534;">Personas umschreiben</button>{% endif %}
+            {% if mapping_loaded_from_server and persona_rewrite_state == 'needed' %}<button type="submit" name="submit_mode" value="rewrite_personas" class="btn-rewrite" data-i18n="rewritePersonas">umschreiben</button>{% endif %}
+            {% if mapping_loaded_from_server and persona_rewrite_state == 'done' %}<button type="button" class="btn-rewrite-done" data-i18n="rewritePersonas" disabled>umschreiben</button>{% endif %}
+            {% if mapping_loaded_from_server and persona_rewrite_state == 'none' %}<button type="button" class="btn-rewrite-none" data-i18n="rewritePersonas" disabled>umschreiben</button>{% endif %}
           </div>
           <div class="muted" style="margin-top:6px;" data-i18n="updateHint">Hinweis: Bei "Mapping am Server aktualisieren" wird die bestehende Version ohne Änderungshistorie überschrieben.</div>
         </form>
@@ -564,7 +572,7 @@
 
       const I18N_OVERRIDES = {{ i18n_overrides | tojson }};
       Object.values(I18N).forEach((dict) => {
-        if (!dict.rewritePersonas) dict.rewritePersonas = 'Personas umschreiben';
+        if (!dict.rewritePersonas) dict.rewritePersonas = 'umschreiben';
       });
       if (I18N_OVERRIDES && typeof I18N_OVERRIDES === 'object') {
         Object.entries(I18N_OVERRIDES).forEach(([lang, values]) => {

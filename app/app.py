@@ -105,7 +105,7 @@ PERSONA_RENAMES: Dict[str, str] = {
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.33"
+APP_VERSION = "1.0.34"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -1575,10 +1575,10 @@ def save_mapping_plus(
 def load_mapping_plus_bundle(code: str) -> Tuple[Dict[str, List[str]], Dict[str, str]]:
     safe_code = re.sub(r"[^A-Z0-9]", "", (code or "").upper())[:20]
     if not safe_code:
-        return {}, {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": []}
+        return {}, {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": [], "persona_rewrite_state": "none"}
     _init_mapping_db()
     mapping: Dict[str, List[str]] = {}
-    meta_out = {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": []}
+    meta_out = {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": [], "persona_rewrite_state": "none"}
     meta: Dict[str, object] = {}
     with _db_connect() as conn:
         row = conn.execute(
@@ -1589,6 +1589,7 @@ def load_mapping_plus_bundle(code: str) -> Tuple[Dict[str, List[str]], Dict[str,
         return {}, meta_out
 
     raw_lines = str(row["mapping_lines_text"] or "")
+    meta_out["persona_rewrite_state"] = mapping_persona_rewrite_state(raw_lines)
     mapping = load_mapping_from_content(raw_lines)
 
     meta_out["country"] = sanitize_plain_text(row["country"] or "")
@@ -1921,6 +1922,7 @@ def index():
     mapping_plus_sbk_roles: List[str] = []
     mapping_plus_custom_roles: List[str] = []
     mapping_loaded_from_server = False
+    persona_rewrite_state = "none"
     unmapped_warning_roles: List[str] = []
     added_source_roles: List[str] = []
     unmapped_warning_header = ""
@@ -1972,6 +1974,7 @@ def index():
                 mapping_plus_customer = loaded_meta.get("customer", "") or ""
                 mapping_plus_sbk_roles = loaded_meta.get("sbk_roles", []) or []
                 mapping_plus_custom_roles = loaded_meta.get("custom_roles", []) or []
+                persona_rewrite_state = loaded_meta.get("persona_rewrite_state", "none") or "none"
                 flash(f"Mapping geladen für Code: {mapping_plus_code}")
             else:
                 flash("Kein gespeichertes Mapping für diesen Code gefunden.")
@@ -2077,6 +2080,7 @@ def index():
                 mapping_plus_customer = fallback_meta.get("customer", "") or mapping_plus_customer
                 mapping_plus_sbk_roles = fallback_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                 mapping_plus_custom_roles = fallback_meta.get("custom_roles", []) or mapping_plus_custom_roles
+                persona_rewrite_state = fallback_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
 
         # Customer metadata can be edited by users on the main mapping page.
 
@@ -2125,6 +2129,7 @@ def index():
                     mapping_plus_customer = loaded_meta.get("customer", "") or mapping_plus_customer
                     mapping_plus_sbk_roles = loaded_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                     mapping_plus_custom_roles = loaded_meta.get("custom_roles", []) or mapping_plus_custom_roles
+                    persona_rewrite_state = loaded_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
                     if not seed_mapping and not mapping_record_exists(safe_code):
                         flash("Kein gespeichertes Mapping für diesen Code gefunden.")
                     else:
@@ -2443,6 +2448,7 @@ def index():
                             mapping_plus_customer = reloaded_meta.get("customer", "") or mapping_plus_customer
                             mapping_plus_sbk_roles = reloaded_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                             mapping_plus_custom_roles = reloaded_meta.get("custom_roles", []) or mapping_plus_custom_roles
+                            persona_rewrite_state = reloaded_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
 
                         if submit_mode == "rewrite_personas":
                             flash(f"Persona-Schreibweisen umgeschrieben. Code: {mapping_plus_code}")
@@ -2504,6 +2510,7 @@ def index():
         unmapped_warning_roles=unmapped_warning_roles,
         unmapped_warning_header=unmapped_warning_header,
         unmapped_warning_filename=unmapped_warning_filename,
+        persona_rewrite_state=persona_rewrite_state,
     )
 
 @app.route("/config-personas", methods=["GET", "POST"])

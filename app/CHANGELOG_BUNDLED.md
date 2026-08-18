@@ -67,7 +67,19 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.33 (current)
+## v1.0.34 (current)
+- Anfrage: Der Button `Personas umschreiben` auf der Hauptseite soll dieselben Funktionen wie in `Server-Mappings` haben.
+- Antwort: Umgesetzt. Die Hauptseite nutzt jetzt denselben Rewrite-Status.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.34` erhöht.
+    - `load_mapping_plus_bundle()` liefert `persona_rewrite_state`.
+    - Hauptseite reicht den Rewrite-Status ans Template durch.
+  - `index.html`:
+    - Rewrite-Button auf `umschreiben` angepasst.
+    - Button ist aktiv/rot/grau/deaktiviert analog zu `Server-Mappings`.
+
+## v1.0.33
 - Anfrage: Wenn keine Personas im Servermapping gefunden werden, soll der Button grau und nicht ausführbar sein.
 - Antwort: Umgesetzt. Der Button unterscheidet jetzt drei Zustände.
 - Änderungen:
