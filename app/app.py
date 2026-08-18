@@ -88,7 +88,7 @@ PERSONA_RENAMES: Dict[str, str] = {
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.29"
+APP_VERSION = "1.0.30"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 

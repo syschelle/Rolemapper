@@ -79,7 +79,7 @@
               <th data-i18n="server.colCustomer">Kunde</th>
               <th data-i18n="server.colLines">Zeilen</th>
               <th data-i18n="server.colHistory">History</th>
-              <th data-i18n="server.colPersonaRewrite">Personas</th>
+              <th data-i18n="server.colPersonaRewrite">DuDachPersonas</th>
               {% if auth_admin %}<th data-i18n="server.colDelete">Löschen</th>{% endif %}
               <th data-i18n="server.colUpdated">Zuletzt geändert</th>
             </tr>
@@ -98,7 +98,7 @@
               <td>{{ e.customer or '-' }}</td>
               <td>{% if e.line_count and e.line_count != '-' %}<a href="#" class="btn lines-link" data-code="{{ e.code }}" data-country="{{ e.country or '-' }}" data-postal="{{ e.postal_code or '-' }}" data-city="{{ e.city or '-' }}" data-customer-no="{{ e.customer_no or '-' }}" data-side="{{ e.side or '-' }}" data-customer="{{ e.customer or '-' }}">{{ e.line_count }}</a>{% else %}-{% endif %}</td>
               <td><button type="button" class="btn history-link" data-code="{{ e.code }}" data-i18n="server.btnHistory">History</button></td>
-              <td><button type="button" class="btn btn-rewrite rewrite-personas-row" data-code="{{ e.code }}" data-i18n="server.btnPersonaRewrite">Umschreiben</button></td>
+              <td><button type="button" class="btn btn-rewrite rewrite-personas-row" data-code="{{ e.code }}" data-i18n="server.btnPersonaRewrite">umschreiben</button></td>
               {% if auth_admin %}<td><button type="button" class="btn-danger delete-row" data-code="{{ e.code }}" data-i18n="persona_names.delete">Löschen</button></td>{% endif %}
               <td><span class="ts" data-client="{{ e.client_ts or '' }}" data-server="{{ e.server_ts or '' }}">-</span></td>
             </tr>
@@ -121,8 +121,8 @@
       es:{menu:'Menú / Navegación','nav.main':'Página principal','nav.serverMappings':'Mapeos del servidor','nav.guide':'Guía','nav.personaConfig':'Configuración de personas','nav.roles':'Editar lista de roles','nav.personaNames':'Editar lista de personas','nav.i18n':'Editar textos de localización','nav.changelog':'Changelog','server.title':'Mapeos del servidor','server.hint':'No se muestra el contenido del mapping. Fecha/hora usa principalmente la hora del navegador (fallback: servidor).','server.searchCountry':'Buscar país (p.ej. DE)','server.searchPostal':'Buscar CP','server.searchCity':'Buscar ciudad','server.searchCustomerNo':'Buscar nº cliente','server.searchCustomer':'Buscar cliente','server.colAction':'Acción','server.colTxt':'TXT','server.colCode':'Código','server.colCountry':'País','server.colPostal':'CEP','server.colCity':'Cidade','server.colCustomerNo':'Nº cliente','server.colSide':'Ubicación','server.colCustomer':'Cliente','server.colLines':'Líneas','server.colHistory':'Historial','server.btnHistory':'Historial','server.colDelete':'Eliminar','server.btnDelete':'Eliminar línea','server.colUpdated':'Última actualización','server.btnLoad':'Cargar','server.empty':'No se encontraron mapeos guardados.','server.linesOpen':'Abrir','server.popupTitle':'Contenido del mapping','server.popupFailed':'No se pudo cargar el contenido del mapping.','login':'Iniciar sesión','logout':'Cerrar sesión','login.role':'Rol'}
     };
     Object.values(I18N).forEach((dict) => {
-      if (!dict['server.colPersonaRewrite']) dict['server.colPersonaRewrite'] = 'Personas';
-      if (!dict['server.btnPersonaRewrite']) dict['server.btnPersonaRewrite'] = 'Umschreiben';
+      if (!dict['server.colPersonaRewrite']) dict['server.colPersonaRewrite'] = 'DuDachPersonas';
+      if (!dict['server.btnPersonaRewrite']) dict['server.btnPersonaRewrite'] = 'umschreiben';
       if (!dict['server.rewriteDone']) dict['server.rewriteDone'] = 'Persona-Schreibweisen wurden umgeschrieben.';
       if (!dict['server.rewriteUnchanged']) dict['server.rewriteUnchanged'] = 'Keine alten Persona-Schreibweisen gefunden.';
     });

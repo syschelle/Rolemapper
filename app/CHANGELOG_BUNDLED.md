@@ -67,7 +67,17 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.29 (current)
+## v1.0.30 (current)
+- Anfrage: Die Spalte soll `DuDachPersonas` heißen und der Button `umschreiben`.
+- Antwort: Beschriftungen in `Server-Mappings` angepasst.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.30` erhöht.
+  - `admin_mappings.html`:
+    - Spaltenüberschrift auf `DuDachPersonas` geändert.
+    - Buttonbeschriftung auf `umschreiben` geändert.
+
+## v1.0.29
 - Anfrage: Der Umschreiben-Button ist nicht sichtbar.
 - Antwort: Korrigiert. Die Aktion „Umschreiben“ ist jetzt in `Server-Mappings` für normale Benutzer sichtbar und nutzbar.
 - Änderungen:
