@@ -8,7 +8,7 @@
   "DatacareUser",
   "default-roles-deepunity",
   "DicomAdmin",
-  "DUClinicalDataAdministrator",
+  "DuDachClinicalDataAdministrator",
   "DUClinicalWorkflowManager",
   "DUClinician",
   "DUFinalReporter",

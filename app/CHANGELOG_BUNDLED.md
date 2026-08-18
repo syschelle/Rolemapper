@@ -67,7 +67,19 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.27 (current)
+## v1.0.28 (current)
+- Anfrage: Normalisierung ist noch nicht sichtbar genug; es soll dafür einen Button in der Oberfläche geben.
+- Antwort: Nachgezogen. In `Server-Mappings` gibt es jetzt pro Mapping eine sichtbare Admin-Aktion „Umschreiben“, und die alte Persona-Schreibweise wurde auch aus der DU-Rollenliste entfernt.
+- Änderungen:
+  - `app.py`:
+    - `APP_VERSION` auf `1.0.28` erhöht.
+    - Neue Admin-Route `POST /mapping-plus-rewrite-personas` ergänzt.
+  - `admin_mappings.html`:
+    - Neue Spalte „Personas“ mit Button „Umschreiben“ pro Server-Mapping.
+  - `config/roles_column_a.json`:
+    - `DUClinicalDataAdministrator` auf `DuDachClinicalDataAdministrator` aktualisiert.
+
+## v1.0.27
 - Anfrage: Alte Mappings sollen bei Persona-Umbenennungen auf neue Schreibweisen gemerged und per Klick umgeschrieben werden können, z. B. `DUClinicalDataAdministrator` -> `DuDachClinicalDataAdministrator`.
 - Antwort: Umgesetzt. Alte Persona-Schreibweisen werden beim Import/Laden erkannt und auf die aktuelle Persona normalisiert; geladene Server-Mappings können über „Personas umschreiben“ direkt mit neuer Schreibweise zurückgespeichert werden.
 - Änderungen:

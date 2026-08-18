@@ -88,7 +88,7 @@ PERSONA_RENAMES: Dict[str, str] = {
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.27"
+APP_VERSION = "1.0.28"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -1640,7 +1640,7 @@ def enforce_auth_guards():
         return None
 
     auth = load_auth_settings()
-    admin_required = {"config_auth", "config_persona_names", "download_config_backup"}
+    admin_required = {"config_auth", "config_persona_names", "download_config_backup", "mapping_plus_rewrite_personas"}
     i18n_or_admin_required = {"config_roles", "config_i18n"}
 
     if endpoint in admin_required:
@@ -3456,6 +3456,58 @@ def mapping_plus_restore():
         _record_history(conn, safe_code, "restore", meta_obj, lines)
 
     return jsonify({"ok": True, "code": safe_code, "line_count": len(lines)})
+
+
+@app.route("/mapping-plus-rewrite-personas", methods=["POST"])
+def mapping_plus_rewrite_personas():
+    if not _is_admin_authenticated():
+        return jsonify({"ok": False, "error": "forbidden"}), 403
+
+    code = sanitize_plain_text(request.form.get("code", ""))
+    safe_code = re.sub(r"[^A-Z0-9]", "", (code or "").upper())[:20]
+    if not safe_code:
+        return jsonify({"ok": False, "error": "invalid_code"}), 400
+
+    _init_mapping_db()
+    with _db_connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM mapping_records WHERE code = %s AND deleted = 0",
+            (safe_code,),
+        ).fetchone()
+        if not row:
+            return jsonify({"ok": False, "error": "not_found"}), 404
+
+        before_lines = str(row["mapping_lines_text"] or "").splitlines()
+        after_lines = normalize_mapping_lines(before_lines)
+        changed = before_lines != after_lines
+        now_server = datetime.now().isoformat()
+
+        conn.execute(
+            """
+            UPDATE mapping_records
+            SET mapping_lines_text = %s,
+                line_count = %s,
+                updated_at = %s
+            WHERE code = %s
+            """,
+            ("\n".join(after_lines), len(after_lines), now_server, safe_code),
+        )
+
+        meta_obj = {
+            "code": safe_code,
+            "country": sanitize_plain_text(row["country"] or ""),
+            "postal_code": sanitize_plain_text(row["postal_code"] or ""),
+            "city": sanitize_plain_text(row["city"] or ""),
+            "customer_no": sanitize_plain_text(row["customer_no"] or ""),
+            "site": sanitize_plain_text(row["site"] or ""),
+            "customer": sanitize_plain_text(row["customer"] or ""),
+            "updated_at": now_server,
+            "line_count": len(after_lines),
+            "rewrite_changed": str(changed).lower(),
+        }
+        _record_history(conn, safe_code, "rewrite_personas", meta_obj, after_lines)
+
+    return jsonify({"ok": True, "code": safe_code, "changed": changed, "line_count": len(after_lines)})
 
 
 @app.route("/admin-mappings-delete-line", methods=["POST"])
