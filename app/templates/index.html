@@ -41,6 +41,16 @@
     .pill.sbk-role { background:#fff7d6; border-color:#e6cf70; color:#6f5a00; }
     .pill.unknown { color:#b42318; border-color:#f7b5b5; background:#fff5f5; }
     .pill.sbk-role.unknown { background:#fff3bf; border-color:#d4b106; color:#6f5a00; }
+    .custom-entry { display:flex; flex:1 1 255px; max-width:440px; gap:5px; margin-left:auto; align-items:center; }
+    .custom-entry textarea { flex:1; min-width:105px; min-height:32px; height:32px; padding:6px 9px; font-size:13px; line-height:18px; font-family:inherit; border:1px solid #bbc9dd; border-radius:7px; resize:vertical; }
+    .custom-entry button { font-size:12px; padding:7px 10px; background:#eef4ff; color:#164e89; border-color:#c5d9f3; }
+    .custom-entry button:hover { background:#dcecff; }
+    .bucket .pill { overflow-wrap:anywhere; }
+    .pill.custom-target:not(.sbk-role) { color:#583291; background:#f4efff; border-color:#cfc0ef; }
+    .pill .persona-switch { font-size:11px; line-height:16px; border:1px solid currentColor; border-radius:12px; padding:1px 7px; white-space:nowrap; background:white; color:#583291; }
+    .pill .persona-switch:hover { background:#583291; color:white; }
+    .pill.custom-target .persona-switch { color:#1f6b3a; }
+    .pill.custom-target .persona-switch:hover { background:#1f6b3a; color:white; }
     .pool-item{display:inline-flex;align-items:center;gap:6px;max-width:100%;}
     .pool-actions{display:inline-flex;gap:4px;}
     .role-action-btn{padding:2px 6px;font-size:11px;border-radius:6px;}
@@ -561,6 +571,8 @@
         
       };
 
+      const customLabels = {{ custom_labels | tojson }};
+      for (const [lang, labels] of Object.entries(customLabels)) Object.assign(I18N[lang], labels);
       const I18N_OVERRIDES = {{ i18n_overrides | tojson }};
       if (I18N_OVERRIDES && typeof I18N_OVERRIDES === 'object') {
         Object.entries(I18N_OVERRIDES).forEach(([lang, values]) => {
@@ -580,6 +592,10 @@
           if (dict[key]) el.textContent = dict[key];
         });
         document.querySelectorAll('[data-i18n-placeholder]').forEach((el)=>{const k=el.dataset.i18nPlaceholder; if(dict[k]) el.placeholder=dict[k];});
+        document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+          el.title = [dict[el.dataset.i18nTitle], el.dataset.destination].filter(Boolean).join(' → ');
+          el.setAttribute('aria-label', el.title);
+        });
         updateMenuLangLinks(lang);
         localStorage.setItem('rolemapper_lang', lang); document.cookie='rolemapper_lang='+encodeURIComponent(lang)+'; path=/; max-age=31536000; SameSite=Lax';
       };
@@ -954,8 +970,116 @@
         }
       };
       const ensurePoolRoleItem = (_pill, _zone) => {};
+      // The mapping format stores only the target name. Keep custom targets as
+      // direct roles and only offer the reverse action for a configured persona.
+      const configuredPersonas = getKnownSets().personas;
+      const customByPersona = new Map();
+      const personaByCustom = new Map();
+      for (const name of configuredPersonas) {
+        if (!/^DU(?!Custom).+/.test(name)) continue;
+        const custom = 'DUCustom' + name.slice(2);
+        if (configuredPersonas.has(custom) || custom.length > 256) continue;
+        customByPersona.set(name, custom);
+        personaByCustom.set(custom, name);
+      }
+
+      const ensurePersonaSwitch = (pill) => {
+        const name = pill.dataset.role;
+        const toCustom = customByPersona.has(name);
+        const destination = toCustom ? customByPersona.get(name) : personaByCustom.get(name);
+        if (!destination || pill.classList.contains('sbk-role') || pill.querySelector('.persona-switch')) return;
+        pill.classList.toggle('custom-target', !toCustom);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'persona-switch';
+        button.dataset.i18nTitle = toCustom ? 'customConvert' : 'customRestore';
+        button.dataset.destination = destination;
+        button.title = tKey(button.dataset.i18nTitle) + ' → ' + destination;
+        button.setAttribute('aria-label', button.title);
+        button.textContent = toCustom ? '→ Custom' : '↩ Persona';
+        pill.appendChild(button);
+      };
+
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('.bucket .persona-switch');
+        if (!button) return;
+        const pill = button.closest('.pill');
+        const bucket = pill.closest('.bucket');
+        const name = pill.dataset.role;
+        const target = button.dataset.destination;
+        const kind = configuredPersonas.has(target) ? 'persona' : 'role';
+        // Some catalogs also list the same DU persona as a direct role.
+        for (const item of bucket.querySelectorAll('.pill')) {
+          if (item !== pill && [name, target].includes(item.dataset.role)) item.remove();
+        }
+        pill.dataset.role = target;
+        pill.dataset.kind = kind;
+        pill.textContent = target;
+        markUnknownInBuckets();
+        pill.querySelector('.persona-switch')?.focus({preventScroll:true});
+      });
+
+      const commitCustomEntry = (input) => {
+        if (!input.value.trim()) return true;
+        const names = new Set(input.value.split(/[\r\n,;]+/).map(x => x.trim()).filter(Boolean));
+        const invalid = !names.size || [...names].some(name =>
+          name.length > 256 || /[=<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name) || /^javascript:/i.test(name)
+        );
+        const reserved = [...names].some(name => configuredPersonas.has(name));
+        if (invalid || reserved) {
+          input.setCustomValidity(tKey(invalid ? 'customInvalid' : 'customReserved'));
+          input.reportValidity();
+          return false;
+        }
+        const bucket = input.closest('.source-bucket-row').querySelector('.bucket');
+        const existing = new Set([...bucket.querySelectorAll('.pill')].map(p => p.dataset.role));
+        for (const name of names) {
+          if (!existing.has(name)) bucket.appendChild(createPoolRoleItem(name, '0'));
+        }
+        input.value = '';
+        markUnknownInBuckets();
+        return true;
+      };
+      const flushCustomEntries = () => {
+        for (const input of document.querySelectorAll('.custom-entry textarea')) {
+          if (!commitCustomEntry(input)) return false;
+        }
+        return true;
+      };
+
+      const addCustomEntry = (row) => {
+        const entry = document.createElement('div');
+        entry.className = 'custom-entry';
+        const input = document.createElement('textarea');
+        input.rows = 1;
+        input.spellcheck = false;
+        input.dataset.i18nPlaceholder = 'customRow';
+        input.placeholder = tKey('customRow');
+        input.dataset.i18nTitle = 'customHelp';
+        input.title = tKey('customHelp');
+        input.setAttribute('aria-label', input.title);
+        const add = document.createElement('button');
+        add.type = 'button';
+        add.dataset.i18n = 'customAdd';
+        add.textContent = tKey('customAdd');
+        add.addEventListener('click', () => { commitCustomEntry(input); input.focus(); });
+        input.addEventListener('input', () => input.setCustomValidity(''));
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            commitCustomEntry(input);
+          } else if (event.key === 'Escape') {
+            input.value = '';
+            input.setCustomValidity('');
+          }
+        });
+        entry.append(input, add);
+        row.querySelector('.all-sbk-btn').after(entry);
+      };
+
       const ensureBucketPillDeleteButtons = () => {
         document.querySelectorAll('.bucket .pill[data-role]').forEach((p) => {
+          ensurePersonaSwitch(p);
           if (p.querySelector('.pill-del-btn')) return;
           const del = document.createElement('span');
           del.className = 'pill-del-btn';
@@ -1045,6 +1169,7 @@
       });
 
       const sourceWrap = document.getElementById('sourceBucketsWrap');
+      if (sourceWrap) sourceWrap.querySelectorAll('.source-bucket-row').forEach(addCustomEntry);
       const addSourceRoleBtn = document.getElementById('addSourceRoleBtn');
       const newSourceRoleInput = document.getElementById('newSourceRoleInput');
       const sourceRolesSearch = document.getElementById('sourceRolesSearch');
@@ -1089,6 +1214,7 @@
           </div>
           <div class="dropzone bucket" data-source="${safe}"></div>`;
         sourceWrap.appendChild(row);
+        addCustomEntry(row);
         row.querySelectorAll('.dropzone').forEach((zone)=>{
           zone.addEventListener('dragover',(e)=>e.preventDefault());
           zone.addEventListener('drop',(e)=>{ e.preventDefault(); if(!dragged) return; const fromZone=(dragged.closest('.dropzone') && dragged.closest('.dropzone').dataset.zone) || ''; const fromPool=fromZone.startsWith('pool-'); const item=fromPool?dragged.cloneNode(true):dragged; item.draggable=true; zone.appendChild(item); ensurePoolRoleItem(item, zone); const role=item.dataset.role; const kind=item.dataset.kind||'persona'; const dupes=[...zone.querySelectorAll('.pill')].filter(p=>p.dataset.role===role && (p.dataset.kind||'persona')===kind); if(dupes.length>1){ if((zone.dataset.zone||'').startsWith('pool-')){ (item.closest('.pool-item') || item).remove(); } else { dupes.slice(1).forEach(x=>(x.closest('.pool-item') || x).remove()); } } markUnknownInBuckets(); });
@@ -1376,7 +1502,7 @@
       })();
 
       const collectCurrentAssignments = () => {
-        const data = {};
+        const data = Object.create(null);
         document.querySelectorAll('.bucket[data-source]').forEach((b)=>{
           const personas=[]; const roles=[];
           Array.from(b.querySelectorAll('.pill')).forEach(p=>{
@@ -1391,7 +1517,8 @@
         return data;
       };
 
-      const enrichTopFormsWithCurrentContext = () => {
+      const enrichTopFormsWithCurrentContext = (ev) => {
+        if (!flushCustomEntries()) { ev.preventDefault(); return; }
         const assignments = JSON.stringify(collectCurrentAssignments());
         const roles = Array.from(document.querySelectorAll('.bucket[data-source]')).map((b) => (b.dataset.source || '').trim()).filter(Boolean);
         document.querySelectorAll('.existing-assignments-field').forEach((el) => { el.value = assignments; });
@@ -1417,6 +1544,7 @@
 
       if(form) form.addEventListener('submit', (ev)=>{
 
+        if (!flushCustomEntries()) { ev.preventDefault(); return; }
         const tsEl = document.getElementById('mapping_client_ts');
         if (tsEl) tsEl.value = new Date().toISOString();
         document.getElementById('assignments_json').value=JSON.stringify(collectCurrentAssignments());

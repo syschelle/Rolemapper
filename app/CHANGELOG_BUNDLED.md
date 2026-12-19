@@ -66,7 +66,15 @@ Dieses Dokument hält die Änderungen pro Version fest.
   - In-App Changelog-Ansicht mit farblicher Semantik
   - PDF-Export „on the fly“ aus aktuellem Changelog
 
-## v1.0.26 (current)
+## v1.0.27-dev (current)
+
+- Select “→ Custom” to replace a DU persona in a single AD/ORBIS role. For example, `DUSystemAdministrator` becomes `DUCustomSystemAdministrator`.
+- Custom roles are direct mapping targets. They add no permissions from the standard persona. Existing individual assignments remain in place, including permissions listed separately by earlier exports.
+- Select “↩ Persona” to restore the standard persona and its configured permissions.
+- Enter one or more custom roles in a row, separated by commas, semicolons or line breaks. Press Enter or click “Add” to assign them to that row.
+- The editor keeps assignments after a TXT export or when missing customer details prevent saving.
+
+## v1.0.26
 - Anfrage: `reset-admin-password.sh` wirft unter Putty/`sh` den Fehler `set: Illegal option -o pipefail`.
 - Antwort: Behoben. Das Skript ist jetzt bewusst POSIX-`sh`-kompatibel und kann auch mit `sh reset-admin-password.sh` ausgeführt werden.
 - Änderungen:
