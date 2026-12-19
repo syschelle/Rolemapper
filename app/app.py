@@ -83,7 +83,7 @@ DEFAULT_PERSONAS = [
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.26"
+APP_VERSION = "1.0.27-dev"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -189,6 +189,13 @@ def mapping_record_exists(code: str) -> bool:
 
 I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
     "de": {
+        "customRow": "Custom-Rollen eingeben",
+        "customAdd": "Hinzufügen",
+        "customHelp": "Mit Komma, Semikolon oder Zeilenumbruch trennen. Enter übernimmt die Rollen.",
+        "customInvalid": "Ungültiger Rollenname. Maximal 256 Zeichen pro Rolle.",
+        "customReserved": "Dieser Name gehört zu einer Persona. Bitte die Persona aus der Liste zuweisen.",
+        "customConvert": "Nur diese Zuordnung ersetzen, ohne zusätzliche Persona-Rechte",
+        "customRestore": "Standard-Persona mit ihren Berechtigungen wieder zuweisen",
         "menu": "Menü / Navigation",
         "nav.main": "Hauptseite", "nav.serverMappings": "Server-Mappings", "server.title": "Server-Mappings", "server.hint": "Kein Mapping-Inhalt wird angezeigt. Datum/Uhrzeit nutzt primär Browserzeit (Fallback: Serverzeit).", "server.searchCountry": "Suche Land (z.B. DE)", "server.searchPostal": "Suche PLZ", "server.searchCity": "Suche Stadt", "server.searchCustomerNo": "Suche Kundennummer", "server.searchCustomer": "Suche Kunde", "server.colAction": "Aktion", "server.colTxt": "TXT", "server.colCode": "Code", "server.colCountry": "Land", "server.colPostal": "PLZ", "server.colCity": "Stadt", "server.colCustomerNo": "Kundennummer", "server.colSide": "Side", "server.colCustomer": "Kunde", "server.colLines": "Zeilen", "server.colUpdated": "Zuletzt geändert", "server.btnLoad": "Laden", "server.empty": "Keine gespeicherten Mappings gefunden.",
         "nav.guide": "Anleitung / Guide",
@@ -230,6 +237,13 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Konfiguration", "auth_config.status": "Status:", "auth_config.adminSet": "Admin gesetzt", "auth_config.i18nSet": "I18N gesetzt", "auth_config.yes": "ja", "auth_config.no": "nein", "auth_config.adminPw": "Admin-Passwort", "auth_config.newAdminPw": "Neues Admin-Passwort", "auth_config.confirmAdminPw": "Admin-Passwort bestätigen", "auth_config.i18nPw": "I18N-Passwort (nur Lokalisierung)", "auth_config.newI18nPw": "Neues I18N-Passwort", "auth_config.confirmI18nPw": "I18N-Passwort bestätigen", "auth_config.save": "Speichern", "auth_config.sampleRoles": "Beispiel AD/ORBIS Gruppen", "auth_config.sampleRolesHint": "Eine Rolle pro Zeile. Wird für den Button „Beispielrollen einfügen“ genutzt."
     },
     "en": {
+        "customRow": "Enter custom roles",
+        "customAdd": "Add",
+        "customHelp": "Separate with commas, semicolons or new lines. Press Enter to add.",
+        "customInvalid": "Invalid role name. Use up to 256 characters per role.",
+        "customReserved": "This name belongs to a persona. Assign it from the persona list.",
+        "customConvert": "Replace this assignment only, without adding persona permissions",
+        "customRestore": "Restore the standard persona with its permissions",
         "menu": "Menu / Navigation", "nav.main": "Main page", "nav.serverMappings": "Server mappings", "server.title": "Server mappings", "server.hint": "No mapping content is shown. Date/time primarily uses browser time (fallback: server time).", "server.searchCountry": "Search country (e.g. DE)", "server.searchPostal": "Search ZIP", "server.searchCity": "Search city", "server.searchCustomerNo": "Search customer no.", "server.searchCustomer": "Search customer", "server.colAction": "Action", "server.colTxt": "TXT", "server.colCode": "Code", "server.colCountry": "Country", "server.colPostal": "ZIP", "server.colCity": "City", "server.colCustomerNo": "Customer no.", "server.colSide": "Side", "server.colCustomer": "Customer", "server.colLines": "Lines", "server.colUpdated": "Last updated", "server.btnLoad": "Load", "server.empty": "No saved mappings found.", "nav.guide": "Guide", "nav.personaConfig": "Persona configuration", "nav.roles": "Edit roles list", "nav.personaNames": "Edit persona names",
         "hint": "Upload CSV or use test mode, map personas, download TXT.", "sec.uploadTitle": "1) CSV upload or TXT upload", "sec.uploadHint": "Note: Supported files are accepted. CSV with external authentication roles or existing mapping.txt (or newest mapping-*.txt).",
         "btn.validate": "Validate & prepare assignment", "sec.testTitle": "2) Test without CSV", "btn.createTest": "Create test assignment", "sec.loadTitle": "Load mapping", "sec.mappingTitle": "Mapping (Drag & Drop)",
@@ -246,6 +260,13 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuration", "auth_config.status": "Status:", "auth_config.adminSet": "Admin set", "auth_config.i18nSet": "I18N set", "auth_config.yes": "yes", "auth_config.no": "no", "auth_config.adminPw": "Admin password", "auth_config.newAdminPw": "New admin password", "auth_config.confirmAdminPw": "Confirm admin password", "auth_config.i18nPw": "I18N password (localization only)", "auth_config.newI18nPw": "New I18N password", "auth_config.confirmI18nPw": "Confirm I18N password", "auth_config.save": "Save", "auth_config.sampleRoles": "Sample AD/ORBIS groups", "auth_config.sampleRolesHint": "One role per line. Used by the \"Insert sample roles\" button."
     },
     "it": {
+        "customRow": "Inserisci ruoli personalizzati",
+        "customAdd": "Aggiungi",
+        "customHelp": "Separa con virgole, punti e virgola o nuove righe. Premi Invio per aggiungere.",
+        "customInvalid": "Nome non valido. Massimo 256 caratteri per ruolo.",
+        "customReserved": "Il nome appartiene a una persona. Sceglila dalla lista.",
+        "customConvert": "Sostituisci solo questa assegnazione senza aggiungere permessi della persona",
+        "customRestore": "Ripristina la persona standard con i suoi permessi",
         "menu": "Menu / Navigazione", "nav.main": "Pagina principale", "nav.serverMappings": "Mapping server", "server.title": "Mapping server", "server.hint": "Il contenuto del mapping non viene mostrato. Data/ora usa principalmente l'ora del browser (fallback: ora server).", "server.searchCountry": "Cerca paese (es. DE)", "server.searchPostal": "Cerca CAP", "server.searchCity": "Cerca città", "server.searchCustomerNo": "Cerca numero cliente", "server.searchCustomer": "Cerca cliente", "server.colAction": "Azione", "server.colTxt": "TXT", "server.colCode": "Codice", "server.colCountry": "Paese", "server.colPostal": "CAP", "server.colCity": "Città", "server.colCustomerNo": "Numero cliente", "server.colSide": "Side", "server.colCustomer": "Cliente", "server.colLines": "Righe", "server.colUpdated": "Ultima modifica", "server.btnLoad": "Carica", "server.empty": "Nessun mapping salvato trovato.", "nav.guide": "Guida", "nav.personaConfig": "Configurazione persona", "nav.roles": "Modifica elenco ruoli", "nav.personaNames": "Modifica elenco persona",
         "hint": "Carica CSV o usa la modalità test, mappa le personas e scarica TXT.", "sec.uploadTitle": "1) Carica CSV o TXT", "sec.uploadHint": "Nota: sono accettati file supportati. CSV con ruoli di autenticazione esterna o mapping.txt esistente (o il più recente mapping-*.txt).",
         "btn.validate": "Valida e prepara assegnazione", "sec.testTitle": "2) Test senza CSV", "btn.createTest": "Crea assegnazione di test", "sec.loadTitle": "Carica mapping", "sec.mappingTitle": "Mappatura (Drag & Drop)",
@@ -257,6 +278,13 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configurazione", "auth_config.status": "Stato:", "auth_config.adminSet": "Admin impostato", "auth_config.i18nSet": "I18N impostato", "auth_config.yes": "sì", "auth_config.no": "no", "auth_config.adminPw": "Password admin", "auth_config.newAdminPw": "Nuova password admin", "auth_config.confirmAdminPw": "Conferma password admin", "auth_config.i18nPw": "Password I18N (solo localizzazione)", "auth_config.newI18nPw": "Nuova password I18N", "auth_config.confirmI18nPw": "Conferma password I18N", "auth_config.save": "Salva", "auth_config.sampleRoles": "Gruppi AD/ORBIS di esempio", "auth_config.sampleRolesHint": "Un ruolo per riga. Usato dal pulsante per inserire ruoli di esempio."
     },
     "fr": {
+        "customRow": "Saisir des rôles personnalisés",
+        "customAdd": "Ajouter",
+        "customHelp": "Séparer par des virgules, des points-virgules ou des sauts de ligne. Valider avec Entrée.",
+        "customInvalid": "Nom de rôle invalide. Maximum 256 caractères par rôle.",
+        "customReserved": "Ce nom appartient à un persona. Choisissez-le dans la liste.",
+        "customConvert": "Remplacer uniquement cette affectation sans ajouter les droits du persona",
+        "customRestore": "Rétablir le persona standard avec ses droits",
         "menu": "Menu / Navigation", "nav.main": "Page principale", "nav.serverMappings": "Mappings serveur", "server.title": "Mappings serveur", "server.hint": "Le contenu du mapping n'est pas affiché. Date/heure utilise d'abord l'heure du navigateur (fallback : serveur).", "server.searchCountry": "Rechercher pays (ex. DE)", "server.searchPostal": "Rechercher CP", "server.searchCity": "Rechercher ville", "server.searchCustomerNo": "Rechercher n° client", "server.searchCustomer": "Rechercher client", "server.colAction": "Action", "server.colTxt": "TXT", "server.colCode": "Code", "server.colCountry": "Pays", "server.colPostal": "CP", "server.colCity": "Ville", "server.colCustomerNo": "N° client", "server.colSide": "Side", "server.colCustomer": "Client", "server.colLines": "Lignes", "server.colUpdated": "Dernière modification", "server.btnLoad": "Charger", "server.empty": "Aucun mapping enregistré trouvé.", "nav.guide": "Guide", "nav.personaConfig": "Configuration des personas", "nav.roles": "Modifier la liste des rôles", "nav.personaNames": "Modifier la liste des personas",
         "hint": "Téléchargez un CSV ou utilisez le mode test, mappez les personas, téléchargez le TXT.", "sec.uploadTitle": "1) Téléchargement CSV ou TXT", "sec.uploadHint": "Remarque : les fichiers pris en charge sont acceptés. CSV avec les rôles d'authentification externe ou mapping.txt existant (ou le plus récent mapping-*.txt).",
         "btn.validate": "Valider et préparer l'affectation", "sec.testTitle": "2) Test sans CSV", "btn.createTest": "Créer une affectation de test", "sec.loadTitle": "Charger mapping", "sec.mappingTitle": "Mapping (Glisser-déposer)",
@@ -268,6 +296,13 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuration", "auth_config.status": "Statut :", "auth_config.adminSet": "Admin défini", "auth_config.i18nSet": "I18N défini", "auth_config.yes": "oui", "auth_config.no": "non", "auth_config.adminPw": "Mot de passe admin", "auth_config.newAdminPw": "Nouveau mot de passe admin", "auth_config.confirmAdminPw": "Confirmer le mot de passe admin", "auth_config.i18nPw": "Mot de passe I18N (localisation uniquement)", "auth_config.newI18nPw": "Nouveau mot de passe I18N", "auth_config.confirmI18nPw": "Confirmer le mot de passe I18N", "auth_config.save": "Enregistrer", "auth_config.sampleRoles": "Groupes AD/ORBIS d'exemple", "auth_config.sampleRolesHint": "Un rôle par ligne. Utilisé par le bouton d'insertion de rôles d'exemple."
     },
     "pt": {
+        "customRow": "Introduzir funções personalizadas",
+        "customAdd": "Adicionar",
+        "customHelp": "Separar por vírgulas, pontos e vírgulas ou linhas. Prima Enter para adicionar.",
+        "customInvalid": "Nome inválido. Máximo de 256 caracteres por função.",
+        "customReserved": "Este nome pertence a uma persona. Selecione-a na lista.",
+        "customConvert": "Substituir apenas esta atribuição sem adicionar permissões da persona",
+        "customRestore": "Restaurar a persona padrão com as suas permissões",
         "menu": "Menu / Navegação", "nav.main": "Página principal", "nav.serverMappings": "Mapeamentos do servidor", "server.title": "Mapeamentos do servidor", "server.hint": "O conteúdo do mapping não é exibido. Data/hora usa principalmente o horário do navegador (fallback: servidor).", "server.searchCountry": "Buscar país (ex. DE)", "server.searchPostal": "Buscar CEP", "server.searchCity": "Buscar cidade", "server.searchCustomerNo": "Buscar nº do cliente", "server.searchCustomer": "Buscar cliente", "server.colAction": "Ação", "server.colTxt": "TXT", "server.colCode": "Código", "server.colCountry": "País", "server.colPostal": "CEP", "server.colCity": "Cidade", "server.colCustomerNo": "Nº cliente", "server.colSide": "Side", "server.colCustomer": "Cliente", "server.colLines": "Linhas", "server.colUpdated": "Última alteração", "server.btnLoad": "Carregar", "server.empty": "Nenhum mapping salvo encontrado.", "nav.guide": "Guia", "nav.personaConfig": "Configuração de personas", "nav.roles": "Editar lista de roles", "nav.personaNames": "Editar lista de personas",
         "hint": "Envie CSV ou use modo de teste, mapeie personas e baixe TXT.", "sec.uploadTitle": "1) Upload CSV ou upload TXT", "sec.uploadHint": "Nota: arquivos suportados são aceitos. CSV com papéis de autenticação externa ou mapping.txt existente (ou o mais recente mapping-*.txt).",
         "btn.validate": "Validar e preparar atribuição", "sec.testTitle": "Teste sem CSV", "btn.createTest": "Criar atribuição de teste", "sec.loadTitle": "Carregar mapping", "sec.mappingTitle": "Mapeamento (Arrastar e soltar)",
@@ -279,6 +314,13 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuración", "auth_config.status": "Estado:", "auth_config.adminSet": "Admin configurado", "auth_config.i18nSet": "I18N configurado", "auth_config.yes": "sí", "auth_config.no": "no", "auth_config.adminPw": "Contraseña admin", "auth_config.newAdminPw": "Nueva contraseña admin", "auth_config.confirmAdminPw": "Confirmar contraseña admin", "auth_config.i18nPw": "Contraseña I18N (solo localización)", "auth_config.newI18nPw": "Nueva contraseña I18N", "auth_config.confirmI18nPw": "Confirmar contraseña I18N", "auth_config.save": "Guardar", "auth_config.sampleRoles": "Grupos AD/ORBIS de ejemplo", "auth_config.sampleRolesHint": "Un rol por línea. Se usa para el botón de insertar roles de ejemplo.", "auth_config.sampleRoles": "Grupos AD/ORBIS de exemplo", "auth_config.sampleRolesHint": "Um role por linha. Usado pelo botão de inserir roles de exemplo."
     },
     "es": {
+        "customRow": "Introducir roles personalizados",
+        "customAdd": "Añadir",
+        "customHelp": "Separar con comas, puntos y coma o saltos de línea. Pulsa Intro para añadir.",
+        "customInvalid": "Nombre no válido. Máximo 256 caracteres por rol.",
+        "customReserved": "Este nombre pertenece a una persona. Selecciónala en la lista.",
+        "customConvert": "Sustituir solo esta asignación sin añadir permisos de la persona",
+        "customRestore": "Restaurar la persona estándar con sus permisos",
         "menu": "Menú / Navegación", "nav.main": "Página principal", "nav.guide": "Guía", "nav.personaConfig": "Configuración de personas", "nav.roles": "Editar lista de roles", "nav.personaNames": "Editar lista de personas",
         "hint": "Sube CSV o usa modo prueba, asigna personas y descarga TXT.", "sec.uploadTitle": "1) Carga CSV o carga TXT", "sec.uploadHint": "Nota: se aceptan archivos compatibles. CSV con roles de autenticación externa o mapping.txt existente (o el más reciente mapping-*.txt).",
         "btn.validate": "Validar y preparar asignación", "sec.testTitle": "Prueba sin CSV", "btn.createTest": "Crear asignación de prueba", "sec.loadTitle": "Cargar mapping", "sec.mappingTitle": "Mapeo (Arrastrar y soltar)",
@@ -473,6 +515,10 @@ def inject_app_meta():
         requested_lang = "de"
     return {
         "app_version": APP_VERSION,
+        "custom_labels": {
+            lang: {key: value for key, value in labels.items() if key.startswith("custom")}
+            for lang, labels in I18N_EDITOR_DEFAULTS.items()
+        },
         "i18n_overrides": load_i18n_overrides(),
         "auth_admin": bool(session.get("auth_admin")),
         "auth_i18n": _is_i18n_authenticated(),
@@ -2287,6 +2333,12 @@ def index():
             except Exception:
                 parsed_custom = []
             custom_roles_list = [sanitize_plain_text(x) for x in (parsed_custom if isinstance(parsed_custom, list) else []) if sanitize_plain_text(x)]
+            # A TXT export or a rejected save renders the same editor again.
+            # Keep the user's explicit assignments separate from expanded permissions.
+            prefill_personas = selected_personas
+            prefill_roles = selected_roles
+            mapping_plus_custom_roles = custom_roles_list
+            mapping_plus_sbk_roles = sbk_roles_list
             submit_mode = (request.form.get("submit_mode", "generate_txt") or "generate_txt").strip().lower()
 
             missing_meta = not all([
@@ -2297,7 +2349,15 @@ def index():
                 (mapping_plus_customer or "").strip(),
             ])
 
-            if submit_mode == "save_mapping":
+            # Each direct target must fit on one line and survive a TXT round trip.
+            invalid_role = any(
+                len(role) > 256 or len(role.splitlines()) != 1
+                or role.lower().startswith("javascript:") or sanitize_plain_text(role) != role
+                for roles in selected_roles.values() for role in roles
+            )
+            if invalid_role:
+                flash(t(ui_lang, "customInvalid"))
+            elif submit_mode == "save_mapping":
                 if missing_meta:
                     flash(t(ui_lang, "metaRequired"))
                 else:
@@ -2307,6 +2367,7 @@ def index():
                         _release_mapping_lock(active_edit_code, editor_id)
                     _acquire_mapping_lock(mapping_plus_code, editor_id, editor_label)
                     session["editing_mapping_code"] = mapping_plus_code
+                    mapping_loaded_from_server = True
                     flash(f"Mapping gespeichert. Code: {mapping_plus_code}")
                     flash(f"Es wurden {len(lines)} Zeilen für Mapping gespeichert (Modus: {permission_mode}).")
                     flash(_lock_release_notice_text(ui_lang))
