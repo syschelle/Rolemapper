@@ -71,7 +71,7 @@ Dieses Dokument hält die Änderungen pro Version fest.
 - Select “→ Custom” to replace a DU persona in a single AD/ORBIS role. For example, `DUSystemAdministrator` becomes `DUCustomSystemAdministrator`.
 - Custom roles are direct mapping targets. They add no permissions from the standard persona. Existing individual assignments remain in place, including permissions listed separately by earlier exports.
 - Select “↩ Persona” to restore the standard persona and its configured permissions.
-- Enter one or more custom roles in a row, separated by commas, semicolons or line breaks. Press Enter or click “Add” to assign them to that row.
+- Edit the suggested name directly in the assignment. Press Enter or click outside to apply it, or press Escape to cancel. Use the pencil to rename a custom role later. The shared custom role list still supports bulk entry.
 - The editor keeps assignments after a TXT export or when missing customer details prevent saving.
 
 ## v1.0.26
