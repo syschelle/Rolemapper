@@ -189,9 +189,8 @@ def mapping_record_exists(code: str) -> bool:
 
 I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
     "de": {
-        "customRow": "Custom-Rollen eingeben",
-        "customAdd": "Hinzufügen",
-        "customHelp": "Mit Komma, Semikolon oder Zeilenumbruch trennen. Enter übernimmt die Rollen.",
+        "customEdit": "Custom-Namen bearbeiten",
+        "customHelp": "Custom-Name · Enter zum Übernehmen, Escape zum Abbrechen",
         "customInvalid": "Ungültiger Rollenname. Maximal 256 Zeichen pro Rolle.",
         "customReserved": "Dieser Name gehört zu einer Persona. Bitte die Persona aus der Liste zuweisen.",
         "customConvert": "Nur diese Zuordnung ersetzen, ohne zusätzliche Persona-Rechte",
@@ -237,9 +236,8 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Konfiguration", "auth_config.status": "Status:", "auth_config.adminSet": "Admin gesetzt", "auth_config.i18nSet": "I18N gesetzt", "auth_config.yes": "ja", "auth_config.no": "nein", "auth_config.adminPw": "Admin-Passwort", "auth_config.newAdminPw": "Neues Admin-Passwort", "auth_config.confirmAdminPw": "Admin-Passwort bestätigen", "auth_config.i18nPw": "I18N-Passwort (nur Lokalisierung)", "auth_config.newI18nPw": "Neues I18N-Passwort", "auth_config.confirmI18nPw": "I18N-Passwort bestätigen", "auth_config.save": "Speichern", "auth_config.sampleRoles": "Beispiel AD/ORBIS Gruppen", "auth_config.sampleRolesHint": "Eine Rolle pro Zeile. Wird für den Button „Beispielrollen einfügen“ genutzt."
     },
     "en": {
-        "customRow": "Enter custom roles",
-        "customAdd": "Add",
-        "customHelp": "Separate with commas, semicolons or new lines. Press Enter to add.",
+        "customEdit": "Edit custom name",
+        "customHelp": "Custom name · Enter to apply, Escape to cancel",
         "customInvalid": "Invalid role name. Use up to 256 characters per role.",
         "customReserved": "This name belongs to a persona. Assign it from the persona list.",
         "customConvert": "Replace this assignment only, without adding persona permissions",
@@ -260,9 +258,8 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuration", "auth_config.status": "Status:", "auth_config.adminSet": "Admin set", "auth_config.i18nSet": "I18N set", "auth_config.yes": "yes", "auth_config.no": "no", "auth_config.adminPw": "Admin password", "auth_config.newAdminPw": "New admin password", "auth_config.confirmAdminPw": "Confirm admin password", "auth_config.i18nPw": "I18N password (localization only)", "auth_config.newI18nPw": "New I18N password", "auth_config.confirmI18nPw": "Confirm I18N password", "auth_config.save": "Save", "auth_config.sampleRoles": "Sample AD/ORBIS groups", "auth_config.sampleRolesHint": "One role per line. Used by the \"Insert sample roles\" button."
     },
     "it": {
-        "customRow": "Inserisci ruoli personalizzati",
-        "customAdd": "Aggiungi",
-        "customHelp": "Separa con virgole, punti e virgola o nuove righe. Premi Invio per aggiungere.",
+        "customEdit": "Modifica nome personalizzato",
+        "customHelp": "Nome personalizzato · Invio per confermare, Esc per annullare",
         "customInvalid": "Nome non valido. Massimo 256 caratteri per ruolo.",
         "customReserved": "Il nome appartiene a una persona. Sceglila dalla lista.",
         "customConvert": "Sostituisci solo questa assegnazione senza aggiungere permessi della persona",
@@ -278,9 +275,8 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configurazione", "auth_config.status": "Stato:", "auth_config.adminSet": "Admin impostato", "auth_config.i18nSet": "I18N impostato", "auth_config.yes": "sì", "auth_config.no": "no", "auth_config.adminPw": "Password admin", "auth_config.newAdminPw": "Nuova password admin", "auth_config.confirmAdminPw": "Conferma password admin", "auth_config.i18nPw": "Password I18N (solo localizzazione)", "auth_config.newI18nPw": "Nuova password I18N", "auth_config.confirmI18nPw": "Conferma password I18N", "auth_config.save": "Salva", "auth_config.sampleRoles": "Gruppi AD/ORBIS di esempio", "auth_config.sampleRolesHint": "Un ruolo per riga. Usato dal pulsante per inserire ruoli di esempio."
     },
     "fr": {
-        "customRow": "Saisir des rôles personnalisés",
-        "customAdd": "Ajouter",
-        "customHelp": "Séparer par des virgules, des points-virgules ou des sauts de ligne. Valider avec Entrée.",
+        "customEdit": "Modifier le nom personnalisé",
+        "customHelp": "Nom personnalisé · Entrée pour valider, Échap pour annuler",
         "customInvalid": "Nom de rôle invalide. Maximum 256 caractères par rôle.",
         "customReserved": "Ce nom appartient à un persona. Choisissez-le dans la liste.",
         "customConvert": "Remplacer uniquement cette affectation sans ajouter les droits du persona",
@@ -296,9 +292,8 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuration", "auth_config.status": "Statut :", "auth_config.adminSet": "Admin défini", "auth_config.i18nSet": "I18N défini", "auth_config.yes": "oui", "auth_config.no": "non", "auth_config.adminPw": "Mot de passe admin", "auth_config.newAdminPw": "Nouveau mot de passe admin", "auth_config.confirmAdminPw": "Confirmer le mot de passe admin", "auth_config.i18nPw": "Mot de passe I18N (localisation uniquement)", "auth_config.newI18nPw": "Nouveau mot de passe I18N", "auth_config.confirmI18nPw": "Confirmer le mot de passe I18N", "auth_config.save": "Enregistrer", "auth_config.sampleRoles": "Groupes AD/ORBIS d'exemple", "auth_config.sampleRolesHint": "Un rôle par ligne. Utilisé par le bouton d'insertion de rôles d'exemple."
     },
     "pt": {
-        "customRow": "Introduzir funções personalizadas",
-        "customAdd": "Adicionar",
-        "customHelp": "Separar por vírgulas, pontos e vírgulas ou linhas. Prima Enter para adicionar.",
+        "customEdit": "Editar nome personalizado",
+        "customHelp": "Nome personalizado · Enter para confirmar, Esc para cancelar",
         "customInvalid": "Nome inválido. Máximo de 256 caracteres por função.",
         "customReserved": "Este nome pertence a uma persona. Selecione-a na lista.",
         "customConvert": "Substituir apenas esta atribuição sem adicionar permissões da persona",
@@ -314,9 +309,8 @@ I18N_EDITOR_DEFAULTS: Dict[str, Dict[str, str]] = {
         "auth_config.title": "Configuración", "auth_config.status": "Estado:", "auth_config.adminSet": "Admin configurado", "auth_config.i18nSet": "I18N configurado", "auth_config.yes": "sí", "auth_config.no": "no", "auth_config.adminPw": "Contraseña admin", "auth_config.newAdminPw": "Nueva contraseña admin", "auth_config.confirmAdminPw": "Confirmar contraseña admin", "auth_config.i18nPw": "Contraseña I18N (solo localización)", "auth_config.newI18nPw": "Nueva contraseña I18N", "auth_config.confirmI18nPw": "Confirmar contraseña I18N", "auth_config.save": "Guardar", "auth_config.sampleRoles": "Grupos AD/ORBIS de ejemplo", "auth_config.sampleRolesHint": "Un rol por línea. Se usa para el botón de insertar roles de ejemplo.", "auth_config.sampleRoles": "Grupos AD/ORBIS de exemplo", "auth_config.sampleRolesHint": "Um role por linha. Usado pelo botão de inserir roles de exemplo."
     },
     "es": {
-        "customRow": "Introducir roles personalizados",
-        "customAdd": "Añadir",
-        "customHelp": "Separar con comas, puntos y coma o saltos de línea. Pulsa Intro para añadir.",
+        "customEdit": "Editar nombre personalizado",
+        "customHelp": "Nombre personalizado · Intro para confirmar, Esc para cancelar",
         "customInvalid": "Nombre no válido. Máximo 256 caracteres por rol.",
         "customReserved": "Este nombre pertenece a una persona. Selecciónala en la lista.",
         "customConvert": "Sustituir solo esta asignación sin añadir permisos de la persona",

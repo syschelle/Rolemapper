@@ -41,10 +41,11 @@
     .pill.sbk-role { background:#fff7d6; border-color:#e6cf70; color:#6f5a00; }
     .pill.unknown { color:#b42318; border-color:#f7b5b5; background:#fff5f5; }
     .pill.sbk-role.unknown { background:#fff3bf; border-color:#d4b106; color:#6f5a00; }
-    .custom-entry { display:flex; flex:1 1 255px; max-width:440px; gap:5px; margin-left:auto; align-items:center; }
-    .custom-entry textarea { flex:1; min-width:105px; min-height:32px; height:32px; padding:6px 9px; font-size:13px; line-height:18px; font-family:inherit; border:1px solid #bbc9dd; border-radius:7px; resize:vertical; }
-    .custom-entry button { font-size:12px; padding:7px 10px; background:#eef4ff; color:#164e89; border-color:#c5d9f3; }
-    .custom-entry button:hover { background:#dcecff; }
+    .pill.editing-custom { max-width:100%; cursor:text; background:#f4efff; border-color:#7958b1; padding:2px 6px; }
+    .pill .inline-name { min-width:0; max-width:100%; font:inherit; color:#45257d; background:white; border:0; border-radius:12px; padding:3px 6px; user-select:text; }
+    .pill .inline-name:focus { outline:2px solid #7958b1; }
+    .pill .edit-custom { padding:0 3px; border:0; background:transparent; color:inherit; font-size:15px; line-height:18px; }
+    .pill .edit-custom:hover { background:white; }
     .bucket .pill { overflow-wrap:anywhere; }
     .pill.custom-target:not(.sbk-role) { color:#583291; background:#f4efff; border-color:#cfc0ef; }
     .pill .persona-switch { font-size:11px; line-height:16px; border:1px solid currentColor; border-radius:12px; padding:1px 7px; white-space:nowrap; background:white; color:#583291; }
@@ -984,10 +985,22 @@
       }
 
       const ensurePersonaSwitch = (pill) => {
+        if (pill.querySelector('.inline-name') || pill.classList.contains('sbk-role')) return;
         const name = pill.dataset.role;
         const toCustom = customByPersona.has(name);
-        const destination = toCustom ? customByPersona.get(name) : personaByCustom.get(name);
-        if (!destination || pill.classList.contains('sbk-role') || pill.querySelector('.persona-switch')) return;
+        const destination = customByPersona.get(name) || personaByCustom.get(name) || pill.dataset.originalPersona;
+        const editable = !toCustom && pill.dataset.kind === 'role' && (destination || pill.dataset.known === '0');
+        if (editable && !pill.querySelector('.edit-custom')) {
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'edit-custom';
+          edit.dataset.i18nTitle = 'customEdit';
+          edit.title = tKey('customEdit');
+          edit.setAttribute('aria-label', edit.title);
+          edit.textContent = '✎';
+          pill.append(edit);
+        }
+        if (!destination || pill.querySelector('.persona-switch')) return;
         pill.classList.toggle('custom-target', !toCustom);
         const button = document.createElement('button');
         button.type = 'button';
@@ -1000,87 +1013,96 @@
         pill.appendChild(button);
       };
 
-      document.addEventListener('click', (event) => {
-        const button = event.target.closest('.bucket .persona-switch');
-        if (!button) return;
-        const pill = button.closest('.pill');
+      const replaceAssignment = (pill, target, kind) => {
         const bucket = pill.closest('.bucket');
-        const name = pill.dataset.role;
-        const target = button.dataset.destination;
-        const kind = configuredPersonas.has(target) ? 'persona' : 'role';
-        // Some catalogs also list the same DU persona as a direct role.
-        for (const item of bucket.querySelectorAll('.pill')) {
-          if (item !== pill && [name, target].includes(item.dataset.role)) item.remove();
+        const old = pill.dataset.role;
+        // A persona can also appear in the direct role catalog.
+        for (const other of bucket.querySelectorAll('.pill')) {
+          if (other !== pill && (other.dataset.role === target || other.dataset.role === old)) other.remove();
         }
+        if (kind === 'persona') delete pill.dataset.originalPersona;
+        else if (customByPersona.has(old)) pill.dataset.originalPersona = old;
+        else if (personaByCustom.has(old)) pill.dataset.originalPersona = personaByCustom.get(old);
+        pill.className = 'pill';
+        pill.draggable = true;
         pill.dataset.role = target;
         pill.dataset.kind = kind;
         pill.textContent = target;
         markUnknownInBuckets();
-        pill.querySelector('.persona-switch')?.focus({preventScroll:true});
-      });
+      };
 
-      const commitCustomEntry = (input) => {
-        if (!input.value.trim()) return true;
-        const names = new Set(input.value.split(/[\r\n,;]+/).map(x => x.trim()).filter(Boolean));
-        const invalid = !names.size || [...names].some(name =>
-          name.length > 256 || /[=<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name) || /^javascript:/i.test(name)
-        );
-        const reserved = [...names].some(name => configuredPersonas.has(name));
-        if (invalid || reserved) {
-          input.setCustomValidity(tKey(invalid ? 'customInvalid' : 'customReserved'));
-          input.reportValidity();
-          return false;
+      const finishEdit = (input, cancel = false) => {
+        const pill = input.closest('.pill');
+        if (!pill || input.dataset.finished) return true;
+        const target = input.value.trim();
+        if (!cancel) {
+          const invalid = !target || target.length > 256 ||
+            /[=<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(target) || /^javascript:/i.test(target);
+          if (invalid || configuredPersonas.has(target)) {
+            input.setCustomValidity(tKey(invalid ? 'customInvalid' : 'customReserved'));
+            input.reportValidity();
+            return false;
+          }
         }
-        const bucket = input.closest('.source-bucket-row').querySelector('.bucket');
-        const existing = new Set([...bucket.querySelectorAll('.pill')].map(p => p.dataset.role));
-        for (const name of names) {
-          if (!existing.has(name)) bucket.appendChild(createPoolRoleItem(name, '0'));
+        input.dataset.finished = '1';
+        if (cancel) {
+          pill.draggable = true;
+          pill.classList.remove('editing-custom');
+          pill.textContent = pill.dataset.role;
+          ensureBucketPillDeleteButtons();
+        } else {
+          replaceAssignment(pill, target, 'role');
         }
-        input.value = '';
-        markUnknownInBuckets();
         return true;
       };
       const flushCustomEntries = () => {
-        for (const input of document.querySelectorAll('.custom-entry textarea')) {
-          if (!commitCustomEntry(input)) return false;
+        for (const input of document.querySelectorAll('.bucket .inline-name')) {
+          if (!finishEdit(input)) return false;
         }
         return true;
       };
 
-      const addCustomEntry = (row) => {
-        const entry = document.createElement('div');
-        entry.className = 'custom-entry';
-        const input = document.createElement('textarea');
-        input.rows = 1;
+      const editAssignment = (pill) => {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'inline-name';
         input.spellcheck = false;
-        input.dataset.i18nPlaceholder = 'customRow';
-        input.placeholder = tKey('customRow');
+        input.value = customByPersona.get(pill.dataset.role) || pill.dataset.role;
+        input.size = Math.min(42, Math.max(16, input.value.length + 2));
         input.dataset.i18nTitle = 'customHelp';
         input.title = tKey('customHelp');
         input.setAttribute('aria-label', input.title);
-        const add = document.createElement('button');
-        add.type = 'button';
-        add.dataset.i18n = 'customAdd';
-        add.textContent = tKey('customAdd');
-        add.addEventListener('click', () => { commitCustomEntry(input); input.focus(); });
+        pill.draggable = false;
+        pill.classList.add('editing-custom');
+        pill.replaceChildren(input);
         input.addEventListener('input', () => input.setCustomValidity(''));
         input.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-            event.preventDefault();
-            commitCustomEntry(input);
-          } else if (event.key === 'Escape') {
-            input.value = '';
-            input.setCustomValidity('');
+          if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+          event.preventDefault();
+          if (finishEdit(input, event.key === 'Escape')) {
+            pill.querySelector('button')?.focus({preventScroll:true});
           }
         });
-        entry.append(input, add);
-        row.querySelector('.all-sbk-btn').after(entry);
+        input.addEventListener('blur', () => finishEdit(input));
+        input.focus({preventScroll:true});
+        input.select();
       };
+
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('.bucket .persona-switch, .bucket .edit-custom');
+        if (!button || !flushCustomEntries()) return;
+        const pill = button.closest('.pill');
+        if (button.dataset.i18nTitle === 'customRestore') {
+          replaceAssignment(pill, button.dataset.destination, 'persona');
+        } else {
+          editAssignment(pill);
+        }
+      });
 
       const ensureBucketPillDeleteButtons = () => {
         document.querySelectorAll('.bucket .pill[data-role]').forEach((p) => {
           ensurePersonaSwitch(p);
-          if (p.querySelector('.pill-del-btn')) return;
+          if (p.querySelector('.inline-name, .pill-del-btn')) return;
           const del = document.createElement('span');
           del.className = 'pill-del-btn';
           del.title = 'Zuweisung entfernen';
@@ -1134,7 +1156,7 @@
         const sel=document.querySelector(`.copy-from[data-target="${esc(target)}"]`); const from=sel?sel.value:''; if(!from) return;
         const srcBucket=document.querySelector(`.bucket[data-source="${esc(from)}"]`); const dstBucket=document.querySelector(`.bucket[data-source="${esc(target)}"]`); if(!srcBucket||!dstBucket) return;
         dstBucket.innerHTML=''; const items=[]; Array.from(srcBucket.querySelectorAll('.pill')).forEach(p=>{const role=p.dataset.role||''; const kind=p.dataset.kind||'persona'; const known=p.dataset.known||'1'; if(role && !items.find(x=>x.role===role && x.kind===kind)) items.push({role,kind,known});});
-        items.forEach(({role,kind,known})=>{ const srcPill = Array.from(srcBucket.querySelectorAll('.pill')).find(p => (p.dataset.role||'')===role && (p.dataset.kind||'persona')===kind); const isSbk = !!(srcPill && srcPill.classList.contains('sbk-role')); const el=document.createElement('div'); el.className='pill'+(known==='0'?' unknown':'')+(isSbk?' sbk-role':''); el.draggable=true; el.dataset.role=role; el.dataset.kind=kind; el.dataset.known=known; el.textContent=role; dstBucket.appendChild(el); });
+        items.forEach(({role,kind,known})=>{ const srcPill = Array.from(srcBucket.querySelectorAll('.pill')).find(p => (p.dataset.role||'')===role && (p.dataset.kind||'persona')===kind); const isSbk = !!(srcPill && srcPill.classList.contains('sbk-role')); const el=document.createElement('div'); el.className='pill'+(known==='0'?' unknown':'')+(isSbk?' sbk-role':''); el.draggable=true; el.dataset.role=role; el.dataset.kind=kind; el.dataset.known=known; el.textContent=role; if (srcPill?.dataset.originalPersona) el.dataset.originalPersona=srcPill.dataset.originalPersona; dstBucket.appendChild(el); });
         markUnknownInBuckets();
       };
       document.addEventListener('click', (e)=>{
@@ -1169,7 +1191,6 @@
       });
 
       const sourceWrap = document.getElementById('sourceBucketsWrap');
-      if (sourceWrap) sourceWrap.querySelectorAll('.source-bucket-row').forEach(addCustomEntry);
       const addSourceRoleBtn = document.getElementById('addSourceRoleBtn');
       const newSourceRoleInput = document.getElementById('newSourceRoleInput');
       const sourceRolesSearch = document.getElementById('sourceRolesSearch');
@@ -1214,7 +1235,6 @@
           </div>
           <div class="dropzone bucket" data-source="${safe}"></div>`;
         sourceWrap.appendChild(row);
-        addCustomEntry(row);
         row.querySelectorAll('.dropzone').forEach((zone)=>{
           zone.addEventListener('dragover',(e)=>e.preventDefault());
           zone.addEventListener('drop',(e)=>{ e.preventDefault(); if(!dragged) return; const fromZone=(dragged.closest('.dropzone') && dragged.closest('.dropzone').dataset.zone) || ''; const fromPool=fromZone.startsWith('pool-'); const item=fromPool?dragged.cloneNode(true):dragged; item.draggable=true; zone.appendChild(item); ensurePoolRoleItem(item, zone); const role=item.dataset.role; const kind=item.dataset.kind||'persona'; const dupes=[...zone.querySelectorAll('.pill')].filter(p=>p.dataset.role===role && (p.dataset.kind||'persona')===kind); if(dupes.length>1){ if((zone.dataset.zone||'').startsWith('pool-')){ (item.closest('.pool-item') || item).remove(); } else { dupes.slice(1).forEach(x=>(x.closest('.pool-item') || x).remove()); } } markUnknownInBuckets(); });
@@ -1328,6 +1348,7 @@
             el.dataset.kind = kind;
             el.dataset.known = knownFlag;
             el.textContent = role;
+            if (dragged.dataset.originalPersona) el.dataset.originalPersona = dragged.dataset.originalPersona;
             bucket.appendChild(el);
             added += 1;
           });
