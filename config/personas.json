@@ -1,69 +1,69 @@
 {
-  "DuDachClinicalDataAdministrator": [
+  "DUClinicalDataAdministrator": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachClinicalWorkflowManager": [
+  "DUClinicalWorkflowManager": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachClinician": [
+  "DUClinician": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachFinalReporter": [
+  "DUFinalReporter": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachGuest": [
+  "DUGuest": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachMedicalSecretary": [
+  "DUMedicalSecretary": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachNurse": [
+  "DUNurse": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachObserver": [
+  "DUObserver": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachPathologist": [
+  "DUPathologist": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachRadiologist": [
+  "DURadiologist": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachReporter": [
+  "DUReporter": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachReviewer": [
+  "DUReviewer": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachScheduler": [
+  "DUScheduler": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachSpecializedClinician": [
+  "DUSpecializedClinician": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachSystemAdministrator": [
+  "DUSystemAdministrator": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachTemplateDesigner": [
+  "DUTemplateDesigner": [
     "InsightClientUser",
     "du_perm_atna_access"
   ],
-  "DuDachVendorAdmin": [
+  "DUVendorAdmin": [
     "InsightClientUser",
     "du_perm_atna_access"
   ]

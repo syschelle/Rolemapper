@@ -63,49 +63,27 @@ PERMISSION_NEW_ONLY: set[str] = set()
 PERMISSION_COMPAT: Dict[str, List[str]] = {}
 
 DEFAULT_PERSONAS = [
-    "DuDachClinician",
-    "DuDachReviewer",
-    "DuDachFinalReporter",
-    "DuDachReporter",
-    "DuDachSystemAdministrator",
-    "DuDachGuest",
-    "DuDachObserver",
-    "DuDachMedicalSecretary",
-    "DuDachNurse",
-    "DuDachClinicalDataAdministrator",
-    "DuDachRadiologist",
-    "DuDachPathologist",
-    "DuDachSpecializedClinician",
-    "DuDachClinicalWorkflowManager",
-    "DuDachScheduler",
-    "DuDachTemplateDesigner",
-    "DuDachVendorAdmin",
+    "DUClinician",
+    "DUReviewer",
+    "DUFinalReporter",
+    "DUReporter",
+    "DUSystemAdministrator",
+    "DUGuest",
+    "DUObserver",
+    "DUMedicalSecretary",
+    "DUNurse",
+    "DUClinicalDataAdministrator",
+    "DURadiologist",
+    "DUPathologist",
+    "DUSpecializedClinician",
+    "DUClinicalWorkflowManager",
+    "DUScheduler",
+    "DUTemplateDesigner",
 ]
-
-# Persona rename aliases keep old mappings readable while emitting current names.
-PERSONA_RENAMES: Dict[str, str] = {
-    "DUClinicalDataAdministrator": "DuDachClinicalDataAdministrator",
-    "DUClinicalWorkflowManager": "DuDachClinicalWorkflowManager",
-    "DUClinician": "DuDachClinician",
-    "DUFinalReporter": "DuDachFinalReporter",
-    "DUGuest": "DuDachGuest",
-    "DUMedicalSecretary": "DuDachMedicalSecretary",
-    "DUNurse": "DuDachNurse",
-    "DUObserver": "DuDachObserver",
-    "DUPathologist": "DuDachPathologist",
-    "DURadiologist": "DuDachRadiologist",
-    "DUReporter": "DuDachReporter",
-    "DUReviewer": "DuDachReviewer",
-    "DUScheduler": "DuDachScheduler",
-    "DUSpecializedClinician": "DuDachSpecializedClinician",
-    "DUSystemAdministrator": "DuDachSystemAdministrator",
-    "DUTemplateDesigner": "DuDachTemplateDesigner",
-    "DUVendorAdmin": "DuDachVendorAdmin",
-}
 
 app = Flask(__name__)
 app.secret_key = "rolemapper-local-dev"
-APP_VERSION = "1.0.34"
+APP_VERSION = "1.0.26"
 SUPPORTED_LANGS = ["de", "en", "it", "fr", "pt", "es"]
 
 
@@ -520,69 +498,6 @@ def sanitize_lines(values: List[str]) -> List[str]:
             out.append(c)
     return out
 
-def canonical_persona_name(name: str) -> str:
-    """Return the current persona name for a possibly old persona spelling."""
-    clean = sanitize_plain_text(name)
-    return PERSONA_RENAMES.get(clean, clean)
-
-def normalize_persona_values(values: List[str]) -> List[str]:
-    """Normalize persona names and remove duplicates while preserving order."""
-    out: List[str] = []
-    seen = set()
-    for value in values or []:
-        current = canonical_persona_name(str(value))
-        if current and current not in seen:
-            seen.add(current)
-            out.append(current)
-    return out
-
-def known_persona_targets(personas: Dict[str, List[str]] | None = None) -> set[str]:
-    """Return current persona names plus legacy aliases accepted in mappings."""
-    names = set((personas or {}).keys()) if personas is not None else set(load_persona_names())
-    names.update(PERSONA_RENAMES.keys())
-    names.update(PERSONA_RENAMES.values())
-    return names
-
-def normalize_mapping_lines(lines: List[str]) -> List[str]:
-    """Rewrite old persona targets inside SOURCE=TARGET lines to current names."""
-    out: List[str] = []
-    seen = set()
-    for raw in lines or []:
-        line = str(raw or "").strip()
-        if not line or "=" not in line:
-            continue
-        source, target = line.split("=", 1)
-        source = sanitize_plain_text(source)
-        target = canonical_persona_name(target)
-        if not source or not target:
-            continue
-        normalized = f"{source}={target}"
-        if normalized not in seen:
-            seen.add(normalized)
-            out.append(normalized)
-    return out
-
-def mapping_persona_rewrite_state(lines_text: str) -> str:
-    """Classify rewrite state: needed, done, or none."""
-    legacy_names = set(PERSONA_RENAMES.keys())
-    current_names = set(PERSONA_RENAMES.values())
-    found_current = False
-    for raw in str(lines_text or "").splitlines():
-        line = str(raw or "").strip()
-        if not line or "=" not in line:
-            continue
-        _source, target = line.split("=", 1)
-        clean_target = sanitize_plain_text(target)
-        if clean_target in legacy_names:
-            return "needed"
-        if clean_target in current_names:
-            found_current = True
-    return "done" if found_current else "none"
-
-def mapping_needs_persona_rewrite(lines_text: str) -> bool:
-    """Check whether stored mapping text still contains legacy persona targets."""
-    return mapping_persona_rewrite_state(lines_text) == "needed"
-
 def load_mapping(mapping_file: Path) -> Dict[str, List[str]]:
     """Load mapping lines in format SOURCE=TARGET from txt file."""
     mapping: Dict[str, List[str]] = {}
@@ -596,7 +511,7 @@ def load_mapping(mapping_file: Path) -> Dict[str, List[str]]:
                 continue
             source, target = line.split("=", 1)
             source = sanitize_plain_text(source)
-            target = canonical_persona_name(target)
+            target = sanitize_plain_text(target)
             if not source or not target:
                 continue
             if len(source) > 256 or len(target) > 256:
@@ -618,7 +533,7 @@ def load_mapping_from_content(content: str) -> Dict[str, List[str]]:
             continue
         source, target = line.split("=", 1)
         source = sanitize_plain_text(source)
-        target = canonical_persona_name(target)
+        target = sanitize_plain_text(target)
         if not source or not target:
             continue
         if len(source) > 256 or len(target) > 256:
@@ -643,12 +558,12 @@ def build_prefill_personas(
     seed_mapping: Dict[str, List[str]],
 ) -> Dict[str, List[str]]:
     """Build initial persona assignments for UI from existing mapping TXT."""
-    persona_targets = known_persona_targets(personas)
+    persona_names = set(personas.keys())
     prefill: Dict[str, List[str]] = {}
 
     for src in source_roles:
         targets = seed_mapping.get(src, [])
-        selected = [canonical_persona_name(t) for t in targets if t in persona_targets]
+        selected = [t for t in targets if t in persona_names]
         prefill[src] = sorted(set(selected))
 
     return prefill
@@ -659,7 +574,7 @@ def build_prefill_roles(
     seed_mapping: Dict[str, List[str]],
 ) -> Dict[str, List[str]]:
     """Build initial direct role assignments for UI from existing mapping TXT."""
-    persona_set = set(persona_names) | set(PERSONA_RENAMES.keys()) | set(PERSONA_RENAMES.values())
+    persona_set = set(persona_names)
     prefill: Dict[str, List[str]] = {}
     for src in source_roles:
         targets = seed_mapping.get(src, [])
@@ -973,9 +888,8 @@ def refresh_permission_maps() -> None:
 def load_persona_names() -> List[str]:
     """Load editable persona names list."""
     if not PERSONA_NAMES_JSON.exists():
-        defaults = normalize_persona_values(DEFAULT_PERSONAS)
-        PERSONA_NAMES_JSON.write_text(json.dumps(defaults, indent=2, ensure_ascii=False), encoding="utf-8")
-        return defaults
+        PERSONA_NAMES_JSON.write_text(json.dumps(DEFAULT_PERSONAS, indent=2, ensure_ascii=False), encoding="utf-8")
+        return list(DEFAULT_PERSONAS)
 
     try:
         data = json.loads(PERSONA_NAMES_JSON.read_text(encoding="utf-8"))
@@ -983,7 +897,7 @@ def load_persona_names() -> List[str]:
             cleaned = []
             seen = set()
             for x in data:
-                name = canonical_persona_name(str(x).strip())
+                name = str(x).strip()
                 if name and name not in seen:
                     seen.add(name)
                     cleaned.append(name)
@@ -992,14 +906,14 @@ def load_persona_names() -> List[str]:
     except Exception:
         pass
 
-    return normalize_persona_values(DEFAULT_PERSONAS)
+    return list(DEFAULT_PERSONAS)
 
 def save_persona_names(names: List[str]) -> None:
     """Persist editable persona names list."""
     cleaned = []
     seen = set()
     for n in names:
-        nn = canonical_persona_name(str(n).strip())
+        nn = str(n).strip()
         if nn and nn not in seen:
             seen.add(nn)
             cleaned.append(nn)
@@ -1019,14 +933,11 @@ def load_personas() -> Dict[str, List[str]]:
         if isinstance(data, dict):
             normalized: Dict[str, List[str]] = {}
             for name in persona_names:
-                values: List[str] = []
                 val = data.get(name, [])
                 if isinstance(val, list):
-                    values.extend(str(x) for x in val)
-                for old_name, new_name in PERSONA_RENAMES.items():
-                    if new_name == name and isinstance(data.get(old_name, []), list):
-                        values.extend(str(x) for x in data.get(old_name, []))
-                normalized[name] = list(dict.fromkeys(values))
+                    normalized[name] = [str(x) for x in val]
+                else:
+                    normalized[name] = []
             return normalized
     except Exception:
         pass
@@ -1035,14 +946,7 @@ def load_personas() -> Dict[str, List[str]]:
 
 def save_personas(personas: Dict[str, List[str]]) -> None:
     """Persist personas to JSON."""
-    normalized: Dict[str, List[str]] = {}
-    for name, values in (personas or {}).items():
-        current = canonical_persona_name(name)
-        if current not in normalized:
-            normalized[current] = []
-        normalized[current].extend(str(v) for v in (values or []) if str(v).strip())
-        normalized[current] = list(dict.fromkeys(normalized[current]))
-    PERSONAS_JSON.write_text(json.dumps(normalized, indent=2, ensure_ascii=False), encoding="utf-8")
+    PERSONAS_JSON.write_text(json.dumps(personas, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 
@@ -1256,7 +1160,7 @@ def parse_dirty_keycloak_lines(content: str) -> Dict[str, List[str]]:
             continue
 
         source = sanitize_plain_text(m.group(1).strip().strip('"').strip("'"))
-        target = canonical_persona_name(m.group(2).strip().strip('"').strip("'"))
+        target = sanitize_plain_text(m.group(2).strip().strip('"').strip("'"))
         if not source or not target:
             continue
 
@@ -1286,7 +1190,7 @@ def parse_module_option_mapping_block(content: str) -> Dict[str, List[str]]:
 
         left, right = line.split("$=", 1)
         source = sanitize_plain_text(left.strip())
-        target = canonical_persona_name(right.strip())
+        target = sanitize_plain_text(right.strip())
 
         if source.startswith("^"):
             source = source[1:]
@@ -1508,7 +1412,7 @@ def save_mapping_plus(
     clean_source_roles = [sanitize_plain_text(r) for r in (source_roles or []) if sanitize_plain_text(r)]
     clean_sbk_roles = [sanitize_plain_text(r) for r in (sbk_roles or []) if sanitize_plain_text(r)]
     clean_custom_roles = [sanitize_plain_text(r) for r in (custom_roles or []) if sanitize_plain_text(r)]
-    clean_lines = normalize_mapping_lines([str(x) for x in (lines or [])])
+    clean_lines = [str(x) for x in (lines or [])]
     meta_obj = {
         "code": safe_code,
         "country": sanitize_plain_text(country or ""),
@@ -1575,10 +1479,10 @@ def save_mapping_plus(
 def load_mapping_plus_bundle(code: str) -> Tuple[Dict[str, List[str]], Dict[str, str]]:
     safe_code = re.sub(r"[^A-Z0-9]", "", (code or "").upper())[:20]
     if not safe_code:
-        return {}, {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": [], "persona_rewrite_state": "none"}
+        return {}, {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": []}
     _init_mapping_db()
     mapping: Dict[str, List[str]] = {}
-    meta_out = {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": [], "persona_rewrite_state": "none"}
+    meta_out = {"country": "", "postal_code": "", "city": "", "customer_no": "", "side": "", "customer": "", "sbk_roles": [], "custom_roles": []}
     meta: Dict[str, object] = {}
     with _db_connect() as conn:
         row = conn.execute(
@@ -1589,7 +1493,6 @@ def load_mapping_plus_bundle(code: str) -> Tuple[Dict[str, List[str]], Dict[str,
         return {}, meta_out
 
     raw_lines = str(row["mapping_lines_text"] or "")
-    meta_out["persona_rewrite_state"] = mapping_persona_rewrite_state(raw_lines)
     mapping = load_mapping_from_content(raw_lines)
 
     meta_out["country"] = sanitize_plain_text(row["country"] or "")
@@ -1644,7 +1547,7 @@ def generate_from_persona_assignments(
     lines: List[str] = []
     selected_roles = selected_roles or {}
     for src in source_roles:
-        persona_names = normalize_persona_values([p for p in selected_personas.get(src, []) if p])
+        persona_names = [p for p in selected_personas.get(src, []) if p]
         direct_roles = [r for r in selected_roles.get(src, []) if r]
 
         # 1) Add persona mappings directly.
@@ -1922,7 +1825,6 @@ def index():
     mapping_plus_sbk_roles: List[str] = []
     mapping_plus_custom_roles: List[str] = []
     mapping_loaded_from_server = False
-    persona_rewrite_state = "none"
     unmapped_warning_roles: List[str] = []
     added_source_roles: List[str] = []
     unmapped_warning_header = ""
@@ -1974,7 +1876,6 @@ def index():
                 mapping_plus_customer = loaded_meta.get("customer", "") or ""
                 mapping_plus_sbk_roles = loaded_meta.get("sbk_roles", []) or []
                 mapping_plus_custom_roles = loaded_meta.get("custom_roles", []) or []
-                persona_rewrite_state = loaded_meta.get("persona_rewrite_state", "none") or "none"
                 flash(f"Mapping geladen für Code: {mapping_plus_code}")
             else:
                 flash("Kein gespeichertes Mapping für diesen Code gefunden.")
@@ -2080,7 +1981,6 @@ def index():
                 mapping_plus_customer = fallback_meta.get("customer", "") or mapping_plus_customer
                 mapping_plus_sbk_roles = fallback_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                 mapping_plus_custom_roles = fallback_meta.get("custom_roles", []) or mapping_plus_custom_roles
-                persona_rewrite_state = fallback_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
 
         # Customer metadata can be edited by users on the main mapping page.
 
@@ -2129,7 +2029,6 @@ def index():
                     mapping_plus_customer = loaded_meta.get("customer", "") or mapping_plus_customer
                     mapping_plus_sbk_roles = loaded_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                     mapping_plus_custom_roles = loaded_meta.get("custom_roles", []) or mapping_plus_custom_roles
-                    persona_rewrite_state = loaded_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
                     if not seed_mapping and not mapping_record_exists(safe_code):
                         flash("Kein gespeichertes Mapping für diesen Code gefunden.")
                     else:
@@ -2414,7 +2313,7 @@ def index():
                     _release_mapping_lock(mapping_plus_code, editor_id)
                     session.pop("editing_mapping_code", None)
                     active_edit_code = ""
-            elif submit_mode in {"update_mapping", "rewrite_personas"}:
+            elif submit_mode == "update_mapping":
                 existing_code = re.sub(r"[^A-Z0-9]", "", (mapping_plus_code or "").upper())[:20]
                 if missing_meta:
                     flash(t(ui_lang, "metaRequired"))
@@ -2448,13 +2347,9 @@ def index():
                             mapping_plus_customer = reloaded_meta.get("customer", "") or mapping_plus_customer
                             mapping_plus_sbk_roles = reloaded_meta.get("sbk_roles", []) or mapping_plus_sbk_roles
                             mapping_plus_custom_roles = reloaded_meta.get("custom_roles", []) or mapping_plus_custom_roles
-                            persona_rewrite_state = reloaded_meta.get("persona_rewrite_state", "none") or persona_rewrite_state
 
-                        if submit_mode == "rewrite_personas":
-                            flash(f"Persona-Schreibweisen umgeschrieben. Code: {mapping_plus_code}")
-                        else:
-                            flash(f"Mapping aktualisiert. Code: {mapping_plus_code}")
-                            flash("Hinweis: Es gibt keine Änderungshistorie. Die vorherige Server-Version wurde überschrieben.")
+                        flash(f"Mapping aktualisiert. Code: {mapping_plus_code}")
+                        flash("Hinweis: Es gibt keine Änderungshistorie. Die vorherige Server-Version wurde überschrieben.")
                         flash(_lock_release_notice_text(ui_lang))
                         _release_mapping_lock(mapping_plus_code, editor_id)
                         session.pop("editing_mapping_code", None)
@@ -2510,7 +2405,6 @@ def index():
         unmapped_warning_roles=unmapped_warning_roles,
         unmapped_warning_header=unmapped_warning_header,
         unmapped_warning_filename=unmapped_warning_filename,
-        persona_rewrite_state=persona_rewrite_state,
     )
 
 @app.route("/config-personas", methods=["GET", "POST"])
@@ -3064,9 +2958,7 @@ def list_mapping_plus_entries() -> List[Dict[str, str]]:
     for row in rows:
         client_ts = sanitize_plain_text(row["updated_at_client"] or row["created_at_client"] or "")
         server_ts = sanitize_plain_text(row["updated_at"] or row["created_at"] or "")
-        lines_text = str(row["mapping_lines_text"] or "")
-        has_txt = "1" if lines_text.strip() else "0"
-        rewrite_state = mapping_persona_rewrite_state(lines_text)
+        has_txt = "1" if str(row["mapping_lines_text"] or "").strip() else "0"
         entries.append(
             {
                 "code": sanitize_plain_text(row["code"] or ""),
@@ -3080,8 +2972,6 @@ def list_mapping_plus_entries() -> List[Dict[str, str]]:
                 "server_ts": server_ts,
                 "line_count": str(row["line_count"] if row["line_count"] is not None else ""),
                 "has_txt": has_txt,
-                "persona_rewrite_needed": "1" if rewrite_state == "needed" else "0",
-                "persona_rewrite_state": rewrite_state,
             }
         )
     entries.sort(key=lambda x: (x.get("client_ts") or x.get("server_ts") or ""), reverse=True)
@@ -3505,55 +3395,6 @@ def mapping_plus_restore():
         _record_history(conn, safe_code, "restore", meta_obj, lines)
 
     return jsonify({"ok": True, "code": safe_code, "line_count": len(lines)})
-
-
-@app.route("/mapping-plus-rewrite-personas", methods=["POST"])
-def mapping_plus_rewrite_personas():
-    code = sanitize_plain_text(request.form.get("code", ""))
-    safe_code = re.sub(r"[^A-Z0-9]", "", (code or "").upper())[:20]
-    if not safe_code:
-        return jsonify({"ok": False, "error": "invalid_code"}), 400
-
-    _init_mapping_db()
-    with _db_connect() as conn:
-        row = conn.execute(
-            "SELECT * FROM mapping_records WHERE code = %s AND deleted = 0",
-            (safe_code,),
-        ).fetchone()
-        if not row:
-            return jsonify({"ok": False, "error": "not_found"}), 404
-
-        before_lines = str(row["mapping_lines_text"] or "").splitlines()
-        after_lines = normalize_mapping_lines(before_lines)
-        changed = before_lines != after_lines
-        now_server = datetime.now().isoformat()
-
-        conn.execute(
-            """
-            UPDATE mapping_records
-            SET mapping_lines_text = %s,
-                line_count = %s,
-                updated_at = %s
-            WHERE code = %s
-            """,
-            ("\n".join(after_lines), len(after_lines), now_server, safe_code),
-        )
-
-        meta_obj = {
-            "code": safe_code,
-            "country": sanitize_plain_text(row["country"] or ""),
-            "postal_code": sanitize_plain_text(row["postal_code"] or ""),
-            "city": sanitize_plain_text(row["city"] or ""),
-            "customer_no": sanitize_plain_text(row["customer_no"] or ""),
-            "site": sanitize_plain_text(row["site"] or ""),
-            "customer": sanitize_plain_text(row["customer"] or ""),
-            "updated_at": now_server,
-            "line_count": len(after_lines),
-            "rewrite_changed": str(changed).lower(),
-        }
-        _record_history(conn, safe_code, "rewrite_personas", meta_obj, after_lines)
-
-    return jsonify({"ok": True, "code": safe_code, "changed": changed, "line_count": len(after_lines)})
 
 
 @app.route("/admin-mappings-delete-line", methods=["POST"])

@@ -26,12 +26,6 @@
     th{background:#f0f5fb}
     .btn{background:#fff; color:#0d3b66; border:1px solid #d9e2ec; border-radius:8px; padding:8px 10px; cursor:pointer; text-decoration:none; display:inline-block}
     .btn:hover{background:#eef4ff;color:#0d3b66;}
-    .btn-rewrite{background:#ecfdf5;border-color:#86efac;color:#166534;}
-    .btn-rewrite:hover{background:#dcfce7;color:#14532d;}
-    .btn-rewrite-done{background:#fee2e2;border-color:#fca5a5;color:#991b1b;cursor:not-allowed;}
-    .btn-rewrite-done:hover{background:#fee2e2;color:#991b1b;}
-    .btn-rewrite-none{background:#f3f4f6;border-color:#d1d5db;color:#6b7280;cursor:not-allowed;}
-    .btn-rewrite-none:hover{background:#f3f4f6;color:#6b7280;}
     .btn-danger{display:inline-block;padding:8px 10px;border:1px solid #f3c2c2;border-radius:8px;background:#fff5f5;color:#9b1c1c;cursor:pointer;text-decoration:none;}
     .btn-danger:hover{background:#ffe3e3;color:#7f1d1d;}
     .overlay{display:none}
@@ -83,7 +77,6 @@
               <th data-i18n="server.colCustomer">Kunde</th>
               <th data-i18n="server.colLines">Zeilen</th>
               <th data-i18n="server.colHistory">History</th>
-              <th data-i18n="server.colPersonaRewrite">DuDachPersonas</th>
               {% if auth_admin %}<th data-i18n="server.colDelete">Löschen</th>{% endif %}
               <th data-i18n="server.colUpdated">Zuletzt geändert</th>
             </tr>
@@ -102,20 +95,11 @@
               <td>{{ e.customer or '-' }}</td>
               <td>{% if e.line_count and e.line_count != '-' %}<a href="#" class="btn lines-link" data-code="{{ e.code }}" data-country="{{ e.country or '-' }}" data-postal="{{ e.postal_code or '-' }}" data-city="{{ e.city or '-' }}" data-customer-no="{{ e.customer_no or '-' }}" data-side="{{ e.side or '-' }}" data-customer="{{ e.customer or '-' }}">{{ e.line_count }}</a>{% else %}-{% endif %}</td>
               <td><button type="button" class="btn history-link" data-code="{{ e.code }}" data-i18n="server.btnHistory">History</button></td>
-              <td>
-                {% if e.persona_rewrite_needed == '1' %}
-                <button type="button" class="btn btn-rewrite rewrite-personas-row" data-code="{{ e.code }}" data-i18n="server.btnPersonaRewrite">umschreiben</button>
-                {% elif e.persona_rewrite_state == 'done' %}
-                <button type="button" class="btn btn-rewrite-done" data-i18n="server.btnPersonaRewrite" disabled>umschreiben</button>
-                {% else %}
-                <button type="button" class="btn btn-rewrite-none" data-i18n="server.btnPersonaRewrite" disabled>umschreiben</button>
-                {% endif %}
-              </td>
               {% if auth_admin %}<td><button type="button" class="btn-danger delete-row" data-code="{{ e.code }}" data-i18n="persona_names.delete">Löschen</button></td>{% endif %}
               <td><span class="ts" data-client="{{ e.client_ts or '' }}" data-server="{{ e.server_ts or '' }}">-</span></td>
             </tr>
             {% else %}
-            <tr><td colspan="{{ 14 if auth_admin else 13 }}" class="muted" data-i18n="server.empty">Keine gespeicherten Mappings gefunden.</td></tr>
+            <tr><td colspan="{{ 13 if auth_admin else 12 }}" class="muted" data-i18n="server.empty">Keine gespeicherten Mappings gefunden.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -132,12 +116,6 @@
       pt:{menu:'Menu / Navegação','nav.main':'Página principal','nav.serverMappings':'Mapeamentos do servidor','nav.guide':'Guia','nav.personaConfig':'Configuração de personas','nav.roles':'Editar lista de roles','nav.personaNames':'Editar lista de personas','nav.i18n':'Editar textos de localização','nav.changelog':'Changelog','server.title':'Mapeamentos do servidor','server.hint':'O conteúdo do mapping não é exibido. Data/hora usa principalmente o horário do navegador (fallback: servidor).','server.searchCountry':'Buscar país (ex. DE)','server.searchPostal':'Buscar CEP','server.searchCity':'Buscar cidade','server.searchCustomerNo':'Buscar nº do cliente','server.searchCustomer':'Buscar cliente','server.colAction':'Ação','server.colTxt':'TXT','server.colCode':'Código','server.colCountry':'País','server.colPostal':'CEP','server.colCity':'Cidade','server.colCustomerNo':'Nº cliente','server.colSide':'Local','server.colCustomer':'Cliente','server.colLines':'Linhas','server.colHistory':'Histórico','server.btnHistory':'Histórico','server.colDelete':'Excluir','server.btnDelete':'Excluir linha','server.colUpdated':'Última alteração','server.btnLoad':'Carregar','server.empty':'Nenhum mapping salvo encontrado.','server.linesOpen':'Abrir','server.popupTitle':'Conteúdo do mapping','server.popupFailed':'Falha ao carregar o conteúdo do mapping.','login':'Login','logout':'Logout','login.role':'Função'},
       es:{menu:'Menú / Navegación','nav.main':'Página principal','nav.serverMappings':'Mapeos del servidor','nav.guide':'Guía','nav.personaConfig':'Configuración de personas','nav.roles':'Editar lista de roles','nav.personaNames':'Editar lista de personas','nav.i18n':'Editar textos de localización','nav.changelog':'Changelog','server.title':'Mapeos del servidor','server.hint':'No se muestra el contenido del mapping. Fecha/hora usa principalmente la hora del navegador (fallback: servidor).','server.searchCountry':'Buscar país (p.ej. DE)','server.searchPostal':'Buscar CP','server.searchCity':'Buscar ciudad','server.searchCustomerNo':'Buscar nº cliente','server.searchCustomer':'Buscar cliente','server.colAction':'Acción','server.colTxt':'TXT','server.colCode':'Código','server.colCountry':'País','server.colPostal':'CEP','server.colCity':'Cidade','server.colCustomerNo':'Nº cliente','server.colSide':'Ubicación','server.colCustomer':'Cliente','server.colLines':'Líneas','server.colHistory':'Historial','server.btnHistory':'Historial','server.colDelete':'Eliminar','server.btnDelete':'Eliminar línea','server.colUpdated':'Última actualización','server.btnLoad':'Cargar','server.empty':'No se encontraron mapeos guardados.','server.linesOpen':'Abrir','server.popupTitle':'Contenido del mapping','server.popupFailed':'No se pudo cargar el contenido del mapping.','login':'Iniciar sesión','logout':'Cerrar sesión','login.role':'Rol'}
     };
-    Object.values(I18N).forEach((dict) => {
-      if (!dict['server.colPersonaRewrite']) dict['server.colPersonaRewrite'] = 'DuDachPersonas';
-      if (!dict['server.btnPersonaRewrite']) dict['server.btnPersonaRewrite'] = 'umschreiben';
-      if (!dict['server.rewriteDone']) dict['server.rewriteDone'] = 'Persona-Schreibweisen wurden umgeschrieben.';
-      if (!dict['server.rewriteUnchanged']) dict['server.rewriteUnchanged'] = 'Keine alten Persona-Schreibweisen gefunden.';
-    });
     const overrides = {{ i18n_overrides|tojson|safe }};
     const merged = (lang)=>Object.assign({}, I18N[lang]||I18N.en, (overrides && overrides[lang])||{});
     const applyLang=(lang)=>{
@@ -184,25 +162,6 @@
           if(tr) tr.remove();
         } catch(e) {
           alert(getT('server.popupFailed'));
-        }
-      });
-    });
-
-    document.querySelectorAll('.rewrite-personas-row').forEach((btn)=>{
-      btn.addEventListener('click', async ()=>{
-        const code = (btn.dataset.code || '').trim();
-        if(!code) return;
-        btn.disabled = true;
-        try {
-          const body = new URLSearchParams({ code });
-          const res = await fetch('/mapping-plus-rewrite-personas', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body });
-          const data = await res.json();
-          if(!res.ok || !data.ok) throw new Error('rewrite_failed');
-          alert(data.changed ? getT('server.rewriteDone') : getT('server.rewriteUnchanged'));
-          window.location.reload();
-        } catch(e) {
-          alert(getT('server.popupFailed'));
-          btn.disabled = false;
         }
       });
     });
